@@ -65,22 +65,22 @@
   };
 
   const SOURCES = [
-    { item: { ko: '산불 강도 등급과 재 부하량', en: 'Fire severity classes and ash loads' }, value: '6.0 · 15.9 · 34.2 Mg/ha', src: 'Santín et al. (2015); classes of Chafer et al. (2004), as cited there' },
-    { item: { ko: '산불 재의 EC (1:20 → 1:5 환산)', en: 'Wildfire ash EC (1:20 → 1:5)' }, value: '0.17–0.23 dS/m', src: 'Santín et al. (2015); ×4 for 1:5 (Richards, 1954)' },
-    { item: { ko: '염이 많은 산불 재의 EC', en: 'EC of salty wildfire ash' }, value: '12.8 dS/m', src: 'Plumlee et al. (2007), Hageman et al. (2008), as cited in Santín et al. (2015); ×4' },
+    { item: { ko: '산불 세기별 쌓인 재의 양', en: 'Fire severity classes and ash loads' }, value: '6.0 · 15.9 · 34.2 Mg/ha', src: 'Santín et al. (2015); classes of Chafer et al. (2004), as cited there' },
+    { item: { ko: '보통 산불 재의 EC (1:20을 1:5로 환산)', en: 'Wildfire ash EC (1:20 → 1:5)' }, value: '0.17–0.23 dS/m', src: 'Santín et al. (2015); ×4 for 1:5 (Richards, 1954)' },
+    { item: { ko: '염분이 많은 산불 재의 EC', en: 'EC of salty wildfire ash' }, value: '12.8 dS/m', src: 'Plumlee et al. (2007), Hageman et al. (2008), as cited in Santín et al. (2015); ×4' },
     { item: { ko: '땔감 재의 EC (가장 나쁜 경우)', en: 'Firewood ash EC (worst case)' }, value: '33 dS/m', src: 'Neina et al. (2020)' },
-    { item: { ko: '뿌리 층 깊이 · 빈틈 비율', en: 'Root-zone depth · pore space' }, value: '4.4 cm · 0.89', src: { ko: '팀 모종판 칸; 국내 시판 상토 19종 총공극률의 최솟값 (Kim & Kim, 2010)', en: "Team's tray cell; lowest total porosity of 19 Korean commercial substrates (Kim & Kim, 2010)" } },
-    { item: { ko: '재에 따른 흙 pH 상승', en: 'Soil pH rise with ash' }, value: '+0.24 per Mg/ha (0–8.5)', src: { ko: '팀 실측 (11/13, 실험 후 모종판 흙)', en: 'Team measurement (13 Nov, tray soil after the experiment)' } },
+    { item: { ko: '뿌리가 있는 깊이 · 흙 속 빈틈 비율', en: 'Root-zone depth · pore space' }, value: '4.4 cm · 0.89', src: { ko: '팀 모종판 칸; 국내 시판 상토 19종 총공극률의 최솟값 (Kim & Kim, 2010)', en: "Team's tray cell; lowest total porosity of 19 Korean commercial substrates (Kim & Kim, 2010)" } },
+    { item: { ko: '재 때문에 오르는 흙 pH', en: 'Soil pH rise with ash' }, value: '+0.24 per Mg/ha (0–8.5)', src: { ko: '팀 실험값 (11/13, 실험이 끝난 모종판 흙)', en: 'Team measurement (13 Nov, tray soil after the experiment)' } },
     { item: { ko: '흙 pH 기본값 (산성화 민감도 \'적정\' 등급 산림 흙의 중앙값)', en: 'Default soil pH (median of forest soils graded "adequate" for acidification sensitivity)' }, value: '4.6', src: 'Lee & Koo (2020)' },
-    { item: { ko: '작물별 염 내성 (문턱 · 0% EC)', en: 'Crop salt tolerance (threshold · 0% EC)' }, value: { ko: '작물 카드에 표시', en: 'shown on each crop' }, src: 'Ayers & Westcot (1985); Maas (1990)' },
-    { item: { ko: '작물별 알맞은 pH', en: 'Crop pH ranges' }, value: { ko: '작물 카드에 표시', en: 'shown on each crop' }, src: 'FAO Ecocrop; Hijmans (2021)' },
-    { item: { ko: 'pH에 따른 생장 (적합도)', en: 'Growth response to pH (suitability)' }, value: { ko: '알맞은 범위 100%, 자랄 수 있는 한계 0%, 사이는 직선', en: '100% in the best range, 0% at the limits, straight line between' }, src: 'Ramirez-Villegas et al. (2013); Hijmans (2021)' },
-    { item: { ko: '염과 pH를 합치는 방법', en: 'Combining salt and pH' }, value: { ko: '더 나쁜 쪽 (최소율의 법칙)', en: 'the more limiting one (law of the minimum)' }, src: 'Van der Ploeg et al. (1999); Hijmans (2021)' },
-    { item: { ko: '석회 사용량 (pH 6.5까지)', en: 'Lime rates (to pH 6.5)' }, value: { ko: '흙 종류 · 색깔별 표 (모래흙 = 사양토, 양토 = 미사질양토, 점토 = 미사질식양토)', en: 'table by texture and colour (sandy = sandy loam, loam = silt loam, clay = silty clay loam)' }, src: 'Ippolito & Bauder (2021)' },
-    { item: { ko: '싹 틀 때 EC 한계 (보리 · 밀)', en: 'EC limit at germination (barley, wheat)' }, value: '4–5 dS/m', src: 'Ayers & Westcot (1985), Table 4 note 4' },
-    { item: { ko: '황 사용량', en: 'Sulfur rates' }, value: { ko: '흙 종류별 표', en: 'table by soil texture' }, src: 'Oklahoma State University Extension (n.d.)' },
-    { item: { ko: '정확한 석회 양은 완충 pH 검사로', en: 'Exact lime rate from a buffer pH test' }, value: '—', src: 'Hannan (n.d.); Ippolito & Bauder (2021)' },
-    { item: { ko: '보리 실측', en: 'Barley measurements' }, value: { ko: '모종판 46포기 · 화분 4개', en: '46 tray plants · 4 pots' }, src: { ko: '팀 기록표', en: 'Team record sheet' } },
+    { item: { ko: '작물별로 염분에 견디는 정도 (덜 자라기 시작하는 EC · 자라지 못하는 EC)', en: 'Crop salt tolerance (threshold · 0% EC)' }, value: { ko: '작물마다 달라요 (작물 상세 창)', en: 'shown on each crop' }, src: 'Ayers & Westcot (1985); Maas (1990)' },
+    { item: { ko: '작물별 알맞은 pH', en: 'Crop pH ranges' }, value: { ko: '작물마다 달라요 (작물 상세 창)', en: 'shown on each crop' }, src: 'FAO Ecocrop; Hijmans (2021)' },
+    { item: { ko: 'pH에 따른 생장 (적합도)', en: 'Growth response to pH (suitability)' }, value: { ko: '알맞은 범위에서 100%, 한계에서 0%, 그 사이는 일정하게 줄어요', en: '100% in the best range, 0% at the limits, straight line between' }, src: 'Ramirez-Villegas et al. (2013); Hijmans (2021)' },
+    { item: { ko: '염분과 pH를 함께 따지는 방법', en: 'Combining salt and pH' }, value: { ko: '더 불리한 쪽을 따라요 (최소율의 법칙)', en: 'the more limiting one (law of the minimum)' }, src: 'Van der Ploeg et al. (1999); Hijmans (2021)' },
+    { item: { ko: '석회 양 (pH 6.5까지 올릴 때)', en: 'Lime rates (to pH 6.5)' }, value: { ko: '흙 종류와 색깔에 따른 표 (모래흙 = 사양토, 양토 = 미사질양토, 점토 = 미사질식양토)', en: 'table by texture and colour (sandy = sandy loam, loam = silt loam, clay = silty clay loam)' }, src: 'Ippolito & Bauder (2021)' },
+    { item: { ko: '싹이 틀 때 견디는 EC (보리 · 밀)', en: 'EC limit at germination (barley, wheat)' }, value: '4–5 dS/m', src: 'Ayers & Westcot (1985), Table 4 note 4' },
+    { item: { ko: '황 양', en: 'Sulfur rates' }, value: { ko: '흙 종류에 따른 표', en: 'table by soil texture' }, src: 'Oklahoma State University Extension (n.d.)' },
+    { item: { ko: '정확한 석회 양을 정하는 방법 (완충 pH 검사)', en: 'Exact lime rate from a buffer pH test' }, value: '—', src: 'Hannan (n.d.); Ippolito & Bauder (2021)' },
+    { item: { ko: '보리 실험값', en: 'Barley measurements' }, value: { ko: '모종판 46포기 · 화분 4개', en: '46 tray plants · 4 pots' }, src: { ko: '팀 기록표', en: 'Team record sheet' } },
   ];
 
   const REFERENCES = [
