@@ -21,10 +21,14 @@ const s = M.sulfurPlan(7.8, D.CROPS[3], 'loam'); eq('sulfur steps rye 7.8->6.0',
 near('lb/1000ft2 -> g/m2', D.LB_PER_1000FT2_TO_G_PER_M2, 4.882, 0.001);
 // pH response (Ecocrop plateau curve)
 const C = id => D.CROPS.find(c => c.id === id);
-near('phSuit barley 6.25', M.phSuit(6.25, C('barley')), 0.5, 1e-9);
+near('phSuit barley 5.35 (half way down to its lower limit)', M.phSuit(5.35, C('barley')), 0.5, 1e-9);
+near('phSuit barley 8.05 (half way down to its upper limit)', M.phSuit(8.05, C('barley')), 0.5, 1e-9);
+// the model must agree with our tray experiment: no barley height difference at pH 5.67–7.78 (p = 0.47)
+D.PH_MEAS.ph.forEach((p, i) => near(`barley growth at tray pH ${p} (load ${D.PH_MEAS.loads[i]})`, Math.min(M.growth(M.ecFrom(D.PH_MEAS.loads[i], 33), C('barley')), 100 * M.phSuit(p, C('barley'))), 100, 1e-9));
 near('phSuit rye 4.6', M.phSuit(4.6, C('rye')), 0.1, 1e-9);
 near('phSuit stdwg 6.75', M.phSuit(6.75, C('stdwg')), 0.5, 1e-9);
 near('phSuit barley 7.0 (best range)', M.phSuit(7.0, C('barley')), 1, 1e-9);
+near('phSuit wheat 5.75 (Ecocrop, unchanged)', M.phSuit(5.75, C('wheat')), 0.5, 1e-9);
 const sr = M.phSuitRange(4.6, 6.65, C('rye')); near('phSuitRange rye min', sr.min, 0.1, 1e-9); near('phSuitRange rye max', sr.max, 1, 1e-9);
 // lime (Ippolito & Bauder 2021): loam light 4.6 -> 6.5 = 5800 lb/acre
 near('lb/acre -> g/m2', D.LB_PER_ACRE_TO_G_PER_M2, 0.11209, 1e-5);

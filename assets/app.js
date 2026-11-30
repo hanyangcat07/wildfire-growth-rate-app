@@ -328,8 +328,8 @@
       <h3 class="sheet-h">${esc(t('todoTitle'))}</h3><ul class="bul">${adviceList(a, R.ph).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       <h3 class="sheet-h">${esc(t('saltOnly'))}</h3><p class="small">${M.SCEN.map(k => `${esc(t(SCEN_KEY[k]))} ${pct(a.salt[k])}%`).join(' · ')}</p>
       <h3 class="sheet-h">${esc(t('evTitle'))}</h3><span class="evtag ${cr.measured ? 'm' : 'l'}">${esc(t(cr.measured ? 'evMeasured' : 'evLit'))}</span>
-      ${cr.measured ? `<p class="small">${esc(t('teamNote'))}</p><p class="small">${esc(t('barleyPh'))}</p>` : ''}
-      <p class="small">${esc(t('saltSrc', { a: fx(cr.a, 1), ec0: fx(cr.ec0, 1), src: cr.salt === 'FAO 29' ? 'Ayers & Westcot, 1985' : 'Maas, 1990' }))} ${esc(t('phSrc'))}.</p>`;
+      ${cr.measured ? `<p class="small">${esc(t('teamNote'))}</p><p class="small">${esc(t('barleyPh'))}</p><p class="small">${esc(t('barleyField'))}</p>` : ''}
+      <p class="small">${esc(t('saltSrc', { a: fx(cr.a, 1), ec0: fx(cr.ec0, 1), src: cr.salt === 'FAO 29' ? 'Ayers & Westcot, 1985' : 'Maas, 1990' }))} ${esc(t(cr.phTeam ? 'phSrcBarley' : 'phSrc'))}.</p>`;
     $('#sheetClose').textContent = t('close');
     $('#sheetCompare').textContent = t('sheetCompare');
     $('#sheetCompare').hidden = false; $('#sheetActions').classList.remove('single');
@@ -494,7 +494,7 @@
       setCTA(null);
     },
     about(scr) {
-      const how = ['how1', 'how2', 'how3', 'how4', 'howPH', 'howMin', 'howAfter', 'how5'], lims = ['lim1', 'lim2', 'lim3', 'lim4', 'lim5', 'lim6', 'lim7', 'lim8', 'lim9'];
+      const how = ['how1', 'how2', 'how3', 'how4', 'howPH', 'howMin', 'howAfter', 'how5'], lims = ['lim1', 'lim2', 'lim3', 'lim4', 'lim5', 'lim6', 'lim7', 'lim8', 'lim9', 'lim10', 'lim11'];
       scr.innerHTML = title(t('aboutTitle')) +
         `<section class="about-sec"><h2>${esc(t('howTitle'))}</h2><ol>${how.map(k => `<li>${esc(t(k))}</li>`).join('')}</ol></section>` +
         `<section class="about-sec"><h2>${esc(t('limitsTitle'))}</h2><ul>${lims.map(k => `<li>${esc(t(k))}</li>`).join('')}</ul></section>` +

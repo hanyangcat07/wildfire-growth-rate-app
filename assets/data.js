@@ -30,7 +30,10 @@
   // Crops: barley and its relatives in the tribe Triticeae with both salt-tolerance and pH data.
   // a = threshold ECe (dS/m), ec0 = ECe at 0% yield; pH ranges from FAO ECOCROP (optimal / absolute)
   const CROPS = [
-    { id: 'barley', ko: '보리', en: 'Barley', sci: 'Hordeum vulgare', a: 8.0, ec0: 28, salt: 'FAO 29', ph: [6.5, 7.5], phAbs: [6.0, 8.0], germ: true, measured: true, use: 'grain' },
+    // Barley pH: no height difference across the tray soils we measured (pH 5.67–7.78, p = 0.47), so that range, widened to the
+    // 0.1 pH precision of the input (5.6–7.8), is the 100% band. Outside it, growth falls over the same 0.5 pH units that
+    // FAO Ecocrop uses for barley (Ecocrop: best 6.5–7.5, limits 6.0–8.0).
+    { id: 'barley', ko: '보리', en: 'Barley', sci: 'Hordeum vulgare', a: 8.0, ec0: 28, salt: 'FAO 29', ph: [5.6, 7.8], phAbs: [5.1, 8.3], phEco: [6.5, 7.5], phAbsEco: [6.0, 8.0], phTeam: true, germ: true, measured: true, use: 'grain' },
     { id: 'wheat', ko: '밀', en: 'Wheat', sci: 'Triticum aestivum', a: 6.0, ec0: 20, salt: 'FAO 29', ph: [6.0, 7.0], phAbs: [5.5, 8.5], germ: true, use: 'grain' },
     { id: 'durum', ko: '듀럼밀', en: 'Durum wheat', sci: 'Triticum durum', a: 5.7, ec0: 24, salt: 'FAO 29', ph: [6.0, 7.0], phAbs: [5.5, 8.5], use: 'grain' },
     { id: 'rye', ko: '호밀', en: 'Rye', sci: 'Secale cereale', a: 11.4, ec0: 11.4 + 100 / 10.8, salt: 'Maas 1990', ph: [5.5, 6.0], phAbs: [4.5, 8.0], use: 'grain' },
@@ -73,6 +76,7 @@
     { item: { ko: '재 때문에 오르는 흙 pH', en: 'Soil pH rise with ash' }, value: '+0.24 per Mg/ha (0–8.5)', src: { ko: '팀 실험값 (11/13, 실험이 끝난 모종판 흙)', en: 'Team measurement (13 Nov, tray soil after the experiment)' } },
     { item: { ko: '흙 pH 기본값 (산성화 민감도 \'적정\' 등급 산림 흙의 중앙값)', en: 'Default soil pH (median of forest soils graded "adequate" for acidification sensitivity)' }, value: '4.6', src: 'Lee & Koo (2020)' },
     { item: { ko: '작물별로 염분에 견디는 정도 (덜 자라기 시작하는 EC · 자라지 못하는 EC)', en: 'Crop salt tolerance (threshold · 0% EC)' }, value: { ko: '작물마다 달라요 (작물 상세 창)', en: 'shown on each crop' }, src: 'Ayers & Westcot (1985); Maas (1990)' },
+    { item: { ko: '보리의 알맞은 pH', en: 'Barley pH range' }, value: { ko: '5.6–7.8 (자랄 수 있는 pH 5.1–8.3)', en: '5.6–7.8 (can grow at 5.1–8.3)' }, src: { ko: '팀 실험값 (모종판 흙 pH 5.67–7.78에서 보리 키 차이 없음, p = 0.47, 소수 첫째 자리로 넓혀 씀); 줄어드는 폭 0.5는 FAO Ecocrop과 같게', en: 'Team measurements (no barley height difference at tray soil pH 5.67–7.78, p = 0.47, widened to 0.1); 0.5-unit drop-off as in FAO Ecocrop' } },
     { item: { ko: '작물별 알맞은 pH', en: 'Crop pH ranges' }, value: { ko: '작물마다 달라요 (작물 상세 창)', en: 'shown on each crop' }, src: 'FAO Ecocrop; Hijmans (2021)' },
     { item: { ko: 'pH에 따른 생장 (적합도)', en: 'Growth response to pH (suitability)' }, value: { ko: '알맞은 범위에서 100%, 한계에서 0%, 그 사이는 일정하게 줄어요', en: '100% in the best range, 0% at the limits, straight line between' }, src: 'Ramirez-Villegas et al. (2013); Hijmans (2021)' },
     { item: { ko: '염분과 pH를 함께 따지는 방법', en: 'Combining salt and pH' }, value: { ko: '더 불리한 쪽을 따라요 (최소율의 법칙)', en: 'the more limiting one (law of the minimum)' }, src: 'Van der Ploeg et al. (1999); Hijmans (2021)' },
@@ -88,6 +92,7 @@
     'Food and Agriculture Organization of the United Nations. (n.d.). <i>Ecocrop</i> [Database]. https://ecocrop.apps.fao.org/ecocrop/srv/en/home',
     'Hannan, J. (n.d.). <i>How to change your soil’s pH</i>. Iowa State University Extension and Outreach. https://yardandgarden.extension.iastate.edu/how-to/how-change-your-soils-ph',
     'Hijmans, R. J. (2021). <i>Recocrop: Estimating environmental suitability for plants</i> (Version 0.4-0) [Computer software]. https://github.com/cropmodels/Recocrop',
+    'Holland, J. E., White, P. J., Thauvin, J. N., Jordan-Meille, L., Haefele, S., Thomas, C., Goulding, K., & McGrath, S. (2021). Liming impacts barley yield over a wide concentration range of soil exchangeable cations. <i>Nutrient Cycling in Agroecosystems, 120</i>, 131–144. https://doi.org/10.1007/s10705-020-10117-2',
     'Ippolito, J., & Bauder, T. (2021). <i>Changing soil pH</i>. Colorado State University Extension. https://extension.colostate.edu/resource/changing-soil-ph/',
     'Kim, H.-S., & Kim, K.-H. (2010). Evaluation of physio-chemical properties and stability of some commercial horticultural substrates by the European Standard Methods. <i>Korean Journal of Soil Science and Fertilizer, 43</i>(1), 44–50.',
     'Lee, A. L., & Koo, N. (2020). Comparison of soil physicochemical properties according to the sensitivity of forest soil to acidification in the Republic of Korea. <i>Journal of Korean Society of Forest Science, 109</i>(2), 157–168. https://doi.org/10.14578/jkfs.2020.109.2.157',
