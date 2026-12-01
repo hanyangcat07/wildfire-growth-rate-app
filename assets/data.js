@@ -60,11 +60,26 @@
   const LIME_TARGET_MAX = 6.5;
   const LB_PER_ACRE_TO_G_PER_M2 = 453.59237 / 4046.8564224;  // unit conversion
 
-  // Team experiment summary (barley)
+  // Team experiment (barley). Shown first on the result screen, before any literature value.
   const TEAM = {
-    trays: { maxG: 0.9875, maxLoad: 8.5, p: 0.47,     // no height difference up to 0.99 g per cell (two-way ANOVA, 46 plants)
-             doses: [0, 0.1725, 0.46, 0.9875] },     // ash per cell (g), measured: 1/4 of the 32 g-soil amounts
-    pots: [{ g: 15.11, load: 15.9, grew: '3/3' }, { g: 32.49, load: 34.2, grew: '1/3' }],
+    trays: {
+      p: 0.47,                                   // ash effect on height, two-way ANOVA (ash x set, Type II), 6 Nov, 46 plants
+      doses: [0, 0.1725, 0.46, 0.9875],          // ash per cell (g), measured: 1/4 of the 32 g-soil amounts
+      loads: PH_MEAS.loads,                      // the same doses in Mg/ha
+      rel: [100, 101, 84, 124],                  // height vs no ash (%): log(height) = ash level + set, least squares
+      ci: [null, [63, 161], [53, 134], [74, 208]],   // 95% CI of rel
+      sprouted: [13, 13, 14, 10], seeds: 18,     // most plants counted on any day, sets 1 + 2 (9 seeds each)
+      pSprout: 0.25,                             // ash effect on sprouting, logistic regression with set
+      days: 14,                                  // set 1: 14 days, set 2: 11 days
+    },
+    // pots (11 cm, sown 11 Nov, measured 25 Nov): the control and 5.70 g pots did not sprout, so there is no comparison
+    pots: [
+      { g: 0, load: 0, sprouted: 0, h: [] },
+      { g: 5.70, load: 6.0, sprouted: 0, h: [] },
+      { g: 15.11, load: 15.9, sprouted: 3, h: [6.1, 5.0, 2.5] },
+      { g: 32.49, load: 34.2, sprouted: 1, h: [4.8] },
+    ],
+    potSeeds: 3, potDays: 14,
   };
 
   const SOURCES = [
@@ -85,6 +100,8 @@
     { item: { ko: '황 양', en: 'Sulfur rates' }, value: { ko: '흙 종류에 따른 표', en: 'table by soil texture' }, src: 'Oklahoma State University Extension (n.d.)' },
     { item: { ko: '정확한 석회 양을 정하는 방법 (완충 pH 검사)', en: 'Exact lime rate from a buffer pH test' }, value: '—', src: 'Hannan (n.d.); Ippolito & Bauder (2021)' },
     { item: { ko: '보리 실험값', en: 'Barley measurements' }, value: { ko: '모종판 46포기 · 화분 4개', en: '46 tray plants · 4 pots' }, src: { ko: '팀 기록표', en: 'Team record sheet' } },
+    { item: { ko: '재 양에 따른 보리 키 (재가 없는 칸 = 100%)', en: 'Barley height by ash dose (no ash = 100%)' }, value: { ko: '1.5 · 4.0 · 8.5 Mg/ha에서 101 · 84 · 124% (차이 없음, p = 0.47)', en: '101, 84 and 124% at 1.5, 4.0 and 8.5 Mg/ha (no difference, p = 0.47)' }, src: { ko: '팀 기록표 (11/6, 46포기); log(키) = 재 수준 + 세트로 계산한 값과 95% 신뢰구간, 이원분산분석', en: 'Team record sheet (6 Nov, 46 plants); log(height) = ash level + set, with 95% confidence intervals; two-way ANOVA' } },
+    { item: { ko: '보리 싹 수 (모종판 · 화분)', en: 'Barley seedlings (trays, pots)' }, value: { ko: '모종판 18알 중 13 · 13 · 14 · 10 (p = 0.25), 화분 3알 중 0 · 0 · 3 · 1', en: 'trays 13, 13, 14 and 10 of 18 (p = 0.25); pots 0, 0, 3 and 1 of 3' }, src: { ko: '팀 기록표; 세트를 함께 넣은 로지스틱 회귀', en: 'Team record sheet; logistic regression with set' } },
   ];
 
   const REFERENCES = [

@@ -43,6 +43,20 @@ const ar = M.assess(C('rye'), 15.9, after(5.75), 'loam', 'wildfire'); eq('rye at
 const as = M.assess(C('stdwg'), 34.2, after(6.0), 'loam', 'firewood'); near('stdwg firewood after', as.g.after.lo, 55.47, 0.05); eq('stdwg firewood verdict', as.verdict, 'maybe');
 const ac = M.assess(C('stdwg'), 6.0, after(8.8), 'loam', 'wildfire'); eq('stdwg 8.8 sulfur capped', ac.plan.sulfur.capped, true); near('stdwg after capped sulfur', ac.g.after.lo, 40, 1e-6);
 const am = M.assess(C('rye'), 15.9, { lo: 4.6, hi: 6.6, mode: 'unknown' }, 'loam', 'wildfire'); eq('rye range spans both sides', am.plan.action, 'measure');
+// our experiment only: which test had at least as much ash as the ground
+const ev = L => M.ourEvidence(L);
+eq('evidence low severity (6.0) = trays', ev(6.0).kind, 'tray');
+near('evidence low severity pH rise', ev(6.0).phRise, 0.2397 * 6.0, 0.005);
+eq('evidence 8.5 (frame 34 g) = trays', ev(M.frameToLoad(34)).kind, 'tray');
+eq('evidence 8.5 pH not beyond', ev(M.frameToLoad(34)).phBeyond, false);
+eq('evidence medium (15.9) = pot 15.9, same', `${ev(15.9).kind} ${ev(15.9).pot.load} ${ev(15.9).same}`, 'pot 15.9 true');
+eq('evidence 12 = pot 15.9, not same', `${ev(12).kind} ${ev(12).pot.load} ${ev(12).same}`, 'pot 15.9 false');
+eq('evidence high (34.2) = pot 34.2', `${ev(34.2).kind} ${ev(34.2).pot.sprouted}/3`, 'pot 1/3');
+eq('evidence 50 = beyond', ev(50).kind, 'beyond');
+eq('evidence pH rise capped beyond trays', ev(34.2).phBeyond, true);
+eq('our pH range', M.OUR_PH.join('–'), '5.67–7.78');
+eq('our pH 5.6 is at the edge', M.ourPhStatus(5.6), 'edge'); eq('our pH 5.5 is low', M.ourPhStatus(5.5), 'low'); eq('our pH 6.5 is in', M.ourPhStatus(6.5), 'in'); eq('our pH 7.9 is high', M.ourPhStatus(7.9), 'high');
+eq('tray CI contains each estimate', D.TEAM.trays.rel.every((v, i) => !D.TEAM.trays.ci[i] || (D.TEAM.trays.ci[i][0] < v && v < D.TEAM.trays.ci[i][1])), true);
 const r = M.rank(34.2, { lo: 4.6, hi: 6.65, mode: 'unknown' }, 'loam', 'wildfire');
 console.log('rank @34.2, pH 4.6–6.65:', r.map(x => `${x.crop.id}:${x.verdict} now ${Math.round(x.g.now.lo)}–${Math.round(x.g.now.hi)} after ${Math.round(x.g.after.lo)} ${x.plan.action}`).join('\n  '));
 console.log(fail ? `\n${fail} FAILED` : '\nall checks passed'); process.exit(fail ? 1 : 0);

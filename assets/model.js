@@ -127,7 +127,28 @@
   }
   function rank(load, ph, texture, scen) { return D.CROPS.map(c => assess(c, load, ph, texture, scen)).sort((a, b) => b.score - a.score); }
 
+  // ---- our experiment only (no literature): which of our tests had at least as much ash as this ground
+  const LOAD_TOL = 0.05;   // 34 g in the frame = 8.5 Mg/ha counts as the 8.54 Mg/ha tray dose
+  const OUR_PH = [Math.min(...D.PH_MEAS.ph), Math.max(...D.PH_MEAS.ph)];   // tray soil pH with no barley height difference
+  function ourEvidence(load) {
+    const trayTop = D.TEAM.trays.loads[D.TEAM.trays.loads.length - 1];
+    const phRise = PH_SLOPE * Math.min(load, PH_MAXLOAD), phBeyond = load > PH_MAXLOAD + LOAD_TOL;
+    if (load <= trayTop + LOAD_TOL) return { kind: 'tray', phRise, phBeyond };
+    const pots = D.TEAM.pots.filter(p => p.load > trayTop);
+    const pot = pots.find(p => load <= p.load + LOAD_TOL);
+    if (pot) return { kind: 'pot', pot, same: Math.abs(load - pot.load) <= LOAD_TOL, phRise, phBeyond };
+    return { kind: 'beyond', pot: pots[pots.length - 1], same: false, phRise, phBeyond };
+  }
+  // where a pH value sits against the tray soil pH range of our experiment.
+  // 'edge' = just outside the measured values but inside the barley range, which widens them to one decimal (5.6–7.8)
+  function ourPhStatus(v) {
+    if (v >= OUR_PH[0] && v <= OUR_PH[1]) return 'in';
+    const b = D.CROPS.find(c => c.id === 'barley').ph;
+    if (v >= b[0] && v <= b[1]) return 'edge';
+    return v < OUR_PH[0] ? 'low' : 'high';
+  }
+
   const api = { clamp, severityFromAnswers, frameToLoad, ecFrom, ecScenarios, growth, PH_SLOPE, PH_MAXLOAD, phPrediction, phStatus,
-    phSuit, phSuitRange, limeToTarget, limeTarget, limePlan, sulfurPlan, adjustPlan, SCEN, assess, rank };
+    phSuit, phSuitRange, limeToTarget, limeTarget, limePlan, sulfurPlan, adjustPlan, SCEN, assess, rank, OUR_PH, ourEvidence, ourPhStatus };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PFG_MODEL = api;
 })(typeof window !== 'undefined' ? window : globalThis);
