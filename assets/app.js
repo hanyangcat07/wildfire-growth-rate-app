@@ -4,11 +4,11 @@
   const D = window.PFG_DATA, M = window.PFG_MODEL, T = window.PFG_T;
   const $ = s => document.querySelector(s);
 
-  const state = { cropTab: 'all', lang: 'ko', screen: 'intro', mode: 'test', answers: {}, frameG: null, phmode: null, phVal: null, texture: null, cmp: null, sheet: null };
+  const state = { cropTab: 'all', lang: 'en', screen: 'intro', mode: 'test', answers: {}, frameG: null, phmode: null, phVal: null, texture: null, cmp: null, sheet: null };
   state.theme = 'system';
   try { const m = localStorage.getItem('pfg-theme'); if (m === 'light' || m === 'dark') state.theme = m; } catch (e) { /* follows the device */ }
-  try { const s = localStorage.getItem('pfg-lang'); if (s === 'ko' || s === 'en') state.lang = s; else throw 0; }
-  catch (e) { state.lang = (navigator.language || '').toLowerCase().startsWith('ko') ? 'ko' : 'en'; }
+  // English by default; a language the person picked with the language button is kept.
+  try { const s = localStorage.getItem('pfg-lang'); if (s === 'ko' || s === 'en') state.lang = s; } catch (e) { /* storage blocked: stay in English */ }
 
   // ---------- helpers ----------
   const t = (k, v) => { const e = T[k]; let s = e ? (e[state.lang] || e.ko) : k; if (v) for (const n in v) s = s.split('{' + n + '}').join(v[n]); return s; };
