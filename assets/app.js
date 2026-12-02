@@ -771,7 +771,12 @@
     else if (isIOS) toast(t('iosInstall'));
   });
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache unavailable */ }); });
+    // When a new version takes over a page that an older version was serving, reload once to show it.
+    const hadController = !!navigator.serviceWorker.controller; let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloading) { reloading = true; location.reload(); } });
+    // updateViaCache 'none': always fetch sw.js itself from the server, so a new version is noticed right away
+    // and ask for an update check on every open, so a new version arrives on the first visit after it is published
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { /* offline cache unavailable */ }); });
   }
 
   applyTheme();
