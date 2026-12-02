@@ -4,7 +4,7 @@
   const D = window.PFG_DATA, M = window.PFG_MODEL, T = window.PFG_T;
   const $ = s => document.querySelector(s);
 
-  const state = { lang: 'ko', screen: 'intro', mode: 'test', answers: {}, frameG: null, phmode: null, phVal: null, texture: null, scen: 'wildfire', cmp: null, sheet: null };
+  const state = { lang: 'ko', screen: 'intro', mode: 'test', answers: {}, frameG: null, phmode: null, phVal: null, texture: null, cmp: null, sheet: null };
   state.theme = 'system';
   try { const m = localStorage.getItem('pfg-theme'); if (m === 'light' || m === 'dark') state.theme = m; } catch (e) { /* follows the device */ }
   try { const s = localStorage.getItem('pfg-lang'); if (s === 'ko' || s === 'en') state.lang = s; else throw 0; }
@@ -19,7 +19,6 @@
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const batchim = w => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; };
   const cropName = c => state.lang === 'ko' ? c.ko : c.en;
-  const SCEN_KEY = { wildfire: 'ecWild', salty: 'ecSalty', firewood: 'ecWorst' };
   const VKEY = { yes: 'vYes', fix: 'vFix', maybe: 'vMaybe', no: 'vNo' };
   const same = r => Math.round(r.lo) === Math.round(r.hi);
   const rangeTxt = r => same(r) ? `${pct(r.lo)}%` : `${pct(r.lo)}–${pct(r.hi)}%`;
@@ -278,56 +277,29 @@
     const w = textW(label) + 18, x = Math.max(minX, Math.min(maxX - w, cx - w / 2));
     return `<rect class="ch-pill" x="${x.toFixed(1)}" y="4" width="${w.toFixed(1)}" height="19" rx="9.5"/><text class="ch-pill-t" x="${(x + w / 2).toFixed(1)}" y="17.5" text-anchor="middle">${esc(label)}</text>`;
   }
-  // tray test: barley height vs no ash with 95% CI, and where this ground's ash falls
-  function trayChart(load) {
-    const tr = D.TEAM.trays, X = tr.loads, top = X[X.length - 1];
-    const xL = 62, xR = 290, yT = 30, yB = 150, yMax = 220, bw = 22, r = 4;
-    const xs = v => xL + (xR - xL) * v / top, ys = v => yB - (yB - yT) * v / yMax;
-    const bar = (c, v, cls) => { const x = c - bw / 2, y = ys(v); return `<path class="${cls}" d="M${x},${yB} V${(y + r).toFixed(1)} Q${x},${y.toFixed(1)} ${x + r},${y.toFixed(1)} H${x + bw - r} Q${x + bw},${y.toFixed(1)} ${x + bw},${(y + r).toFixed(1)} V${yB} Z"/>`; };
-    const mx = xs(Math.min(load, top));
-    let s = `<line class="ch-ref" x1="${xL - 16}" x2="306" y1="${ys(100).toFixed(1)}" y2="${ys(100).toFixed(1)}"/><text class="ch-t" x="0" y="${(ys(100) + 4).toFixed(1)}">100%</text>` +
-      `<line class="ch-mark" x1="${mx.toFixed(1)}" x2="${mx.toFixed(1)}" y1="24" y2="${yB}"/>`;
+  // tray test, as in the final report: barley height vs no ash for each set, and where this ground's ash falls.
+  // Doses sit at equal spacing (0.87 is too close to 0 to draw on a straight scale); "Here" is placed between the
+  // neighbouring doses in proportion to the load.
+  function trayChart(load, showHere) {
+    const tr = D.TEAM.trays, X = tr.loads, S = tr.sets, cx = i => 76 + i * 72, yT = 30, yB = 138, yMax = 160, bw = 14, gap = 3, r = 3;
+    const ys = v => yB - (yB - yT) * v / yMax;
+    const bar = (x, v, cls) => { const y = ys(v); return `<path class="${cls}" d="M${x},${yB} V${f1(y + r)} Q${x},${f1(y)} ${x + r},${f1(y)} H${x + bw - r} Q${x + bw},${f1(y)} ${x + bw},${f1(y + r)} V${yB} Z"/>`; };
+    let s = `<line class="ch-ref" x1="40" x2="318" y1="${f1(ys(100))}" y2="${f1(ys(100))}"/><text class="ch-t" x="0" y="${f1(ys(100) + 4)}">100%</text>`;
+    let mx = null;
+    if (showHere) {
+      const L = Math.min(load, X[X.length - 1]); let k = 0; while (k < X.length - 2 && L > X[k + 1]) k++;
+      mx = cx(k) + (cx(k + 1) - cx(k)) * clamp01((L - X[k]) / (X[k + 1] - X[k]));
+      s += `<line class="ch-mark" x1="${f1(mx)}" x2="${f1(mx)}" y1="24" y2="${yB}"/>`;
+    }
     X.forEach((v, i) => {
-      const c = xs(v);
-      s += bar(c, tr.rel[i], i ? 'ch-bar' : 'ch-bar0');
-      const ci = tr.ci[i];
-      if (ci) s += `<path class="ch-ci" d="M${c},${ys(ci[0]).toFixed(1)} V${ys(ci[1]).toFixed(1)} M${c - 5},${ys(ci[0]).toFixed(1)} H${c + 5} M${c - 5},${ys(ci[1]).toFixed(1)} H${c + 5}"/>`;
-      s += `<text class="ch-v" x="${c}" y="170" text-anchor="middle">${tr.rel[i]}%</text>` +
-        `<text class="ch-t" x="${c}" y="187" text-anchor="middle">${v ? fx(v, 1) : '0'}${i === X.length - 1 ? ' Mg/ha' : ''}</text>` +
-        `<text class="ch-t" x="${c}" y="204" text-anchor="middle">${tr.sprouted[i]}/${tr.seeds}</text>`;
+      S.forEach((st, j) => { s += bar(cx(i) + (j ? gap / 2 : -gap / 2 - bw), st.rel[i], j ? 'ch-s2' : 'ch-s1'); });
+      S.forEach((st, j) => { s += `<text class="ch-v" x="${cx(i)}" y="${156 + j * 16}" text-anchor="middle">${st.rel[i]}%</text>`; });
+      s += `<text class="ch-t" x="${cx(i)}" y="188" text-anchor="middle">${v ? fx(v, 2) : '0'}</text>`;
     });
-    s += `<line class="ch-base" x1="${xL - 16}" x2="306" y1="${yB}" y2="${yB}"/>` +
-      `<text class="ch-h" x="0" y="170">${esc(t('our_rowH'))}</text><text class="ch-h" x="0" y="187">${esc(t('our_rowA'))}</text><text class="ch-h" x="0" y="204">${esc(t('our_rowS'))}</text>` +
-      pill(mx, t('our_here'), 44, 320);
-    return `<svg viewBox="0 0 320 210" role="img" aria-label="${esc(t('our_chartAria'))}">${s}</svg>`;
-  }
-  // pot test: seedlings in each of the four pots, the one that matches this ground highlighted
-  function seedling(x, base, h) {
-    const f = leafColour(1);
-    return `<path d="M${x - 1.3},${base} Q${x - 1.6},${(base - h * 0.6).toFixed(1)} ${x - 3.4},${(base - h).toFixed(1)} Q${x + 0.6},${(base - h * 0.55).toFixed(1)} ${x + 1.3},${base}Z" fill="${f}"/>` +
-      `<path d="M${x - 0.8},${base} Q${x + 1.2},${(base - h * 0.45).toFixed(1)} ${x + 4.2},${(base - h * 0.72).toFixed(1)} Q${x + 2},${(base - h * 0.38).toFixed(1)} ${x + 1.3},${base}Z" fill="${f}"/>`;
-  }
-  function potsArt(E) {
-    const P = D.TEAM.pots, hx = 44, cw = (320 - hx) / P.length, hi = P.indexOf(E.pot), n = D.TEAM.potSeeds;
-    let s = '';
-    P.forEach((p, i) => {
-      const cx = hx + cw * i + cw / 2, soil = 100, ashT = p.load > 0 ? 1.5 + 4.5 * p.load / 34.2 : 0, base = +(soil - 3 - ashT).toFixed(1);
-      if (i === hi) s += `<rect class="ev-hl" x="${(cx - cw / 2 + 3).toFixed(1)}" y="28" width="${(cw - 6).toFixed(1)}" height="106" rx="12"/>`;
-      s += `<path d="M${cx - 24},${soil + 3} H${cx + 24} L${cx + 19},128 H${cx - 19}Z" fill="#b5714b"/>` +
-        `<rect x="${cx - 22}" y="${soil - 3}" width="44" height="5" fill="#6b4a35"/>` +
-        (ashT ? `<rect x="${cx - 22}" y="${base}" width="44" height="${ashT.toFixed(1)}" fill="#a6a8a2"/>` : '') +
-        `<rect x="${cx - 26}" y="${soil}" width="52" height="7" rx="2" fill="#c47f57"/>`;
-      const spots = p.sprouted === 1 ? [0] : [-13, 0, 13].slice(0, p.sprouted);
-      [-13, 0, 13].forEach(dx => {
-        const k = spots.indexOf(dx);
-        s += k >= 0 ? seedling(cx + dx, base, p.h[k] * 9) : `<ellipse cx="${cx + dx}" cy="${base - 1.6}" rx="2.6" ry="1.7" fill="#c4a061"/>`;
-      });
-      s += `<text class="ch-v" x="${cx.toFixed(1)}" y="152" text-anchor="middle">${p.sprouted}/${n}</text>` +
-        `<text class="ch-t" x="${cx.toFixed(1)}" y="169" text-anchor="middle">${p.load ? fx(p.load, 1) : '0'}${i === P.length - 1 ? ' Mg/ha' : ''}</text>`;
-    });
-    s += `<text class="ch-h" x="0" y="152">${esc(t('our_rowS'))}</text><text class="ch-h" x="0" y="169">${esc(t('our_rowA'))}</text>`;
-    if (hi >= 0) s += pill(hx + cw * hi + cw / 2, t(E.same ? 'our_here' : 'our_closest'), hx, 320);
-    return `<svg viewBox="0 0 320 176" role="img" aria-label="${esc(t('our_potsAria'))}">${s}</svg>`;
+    S.forEach((st, j) => { s += `<rect class="${j ? 'ch-s2' : 'ch-s1'}" x="0" y="${147 + j * 16}" width="8" height="8" rx="2"/><text class="ch-h" x="12" y="${156 + j * 16}">${esc(t('our_set', { n: st.id }))}</text>`; });
+    s += `<line class="ch-base" x1="40" x2="318" y1="${yB}" y2="${yB}"/><text class="ch-h" x="0" y="188">${esc(t('our_rowA'))}</text>` +
+      `<text class="ch-t" x="318" y="203" text-anchor="end">Mg/ha</text>` + (mx != null ? pill(mx, t('our_here'), 40, 320) : '');
+    return `<svg viewBox="0 0 320 208" role="img" aria-label="${esc(t('our_chartAria'))}">${s}</svg>`;
   }
 
   const anim = { now: 0, after: 0, tNow: 0, tNowHi: 0, tAfter: 0, dev: 1, crop: 'barley', base: PG.ground, raf: 0, played: false, labels: null, io: null };
@@ -364,9 +336,9 @@
   // ---------- results ----------
   function compute() {
     const c = currentLoad(), ph = M.phPrediction(c.load, currentPH());
-    const ranked = M.rank(c.load, ph, state.texture, state.scen);
+    const ranked = M.rank(c.load, ph, state.texture);
     if (!ranked.some(x => x.crop.id === state.cmp)) state.cmp = ranked[0].crop.id;
-    return { c, ph, ev: M.ourEvidence(c.load), ec: M.ecScenarios(c.load), ranked, sel: ranked.find(x => x.crop.id === state.cmp) };
+    return { c, ph, ev: M.ourEvidence(c.load), ec: M.ecFrom(c.load), ranked, sel: ranked.find(x => x.crop.id === state.cmp) };
   }
   const phRangeTxt = ph => ph.lo === ph.hi ? ph1(ph.lo) : `${ph1(ph.lo)}–${ph1(ph.hi)}${ph.beyond ? '+' : ''}`;
   const chipsHTML = list => `<div class="chips-meta">${list.map(x => `<span>${esc(x)}</span>`).join('')}</div>`;
@@ -374,15 +346,9 @@
 
   // part 1: what our own experiment says about this ground (no literature values)
   function ourHeadHTML(R) {
-    const E = R.ev, n = D.TEAM.potSeeds, v = { load: fx(R.c.load, 1) };
-    let tk = 'our_tray_title', dk = 'our_tray_desc';
-    if (E.kind !== 'tray') {
-      const p = E.pot;
-      Object.assign(v, { pot: fx(p.load, 1), h: p.h.map(x => fx(x, 1)).join(', '), sprout: p.sprouted === n ? t('our_sproutAll', { n }) : t('our_sproutSome', { n, k: p.sprouted }) });
-      if (E.kind === 'beyond') { tk = 'our_beyond_title'; dk = 'our_beyond_desc'; }
-      else { tk = p.sprouted === n ? 'our_potAll_title' : 'our_potSome_title'; dk = E.same ? 'our_pot_descSame' : 'our_pot_descMore'; }
-    }
-    return `<div class="pills"><span class="pill hl">${esc(t('our_badge'))}</span></div>${title(t(tk, v))}<p class="desc">${esc(t(dk, v))}</p>` +
+    const tray = R.ev.kind === 'tray', v = { load: fx(R.c.load, 1), top: fx(R.ev.top, 2) };
+    return `<div class="pills"><span class="pill hl">${esc(t('our_badge'))}</span></div>${title(t(tray ? 'our_tray_title' : 'our_beyond_title', v))}` +
+      `<p class="desc">${esc(t(tray ? 'our_tray_desc' : 'our_beyond_desc', v))}</p>` +
       chipsHTML([R.c.cls ? t('sevName_' + R.c.cls) : t('sevMeasured'), `${fx(R.c.load, 1)} Mg/ha`]);
   }
   function ourPhText(E) {
@@ -392,16 +358,16 @@
     return t('our_phUnknown');
   }
   function ourCardHTML(R) {
-    const E = R.ev, tray = E.kind === 'tray';
-    const fig = tray ? `<figure class="ev-fig">${trayChart(R.c.load)}<figcaption>${esc(t('our_chartCap'))} ${esc(t('our_sproutNote'))}</figcaption></figure>`
-      : `<figure class="ev-fig">${potsArt(E)}<figcaption>${esc(t('our_potCap'))}</figcaption></figure>`;
-    const rows = [];
-    if (!tray) rows.push(kvHTML(t('our_kvTray'), t('our_kvTrayV'), t('our_kvTrayS')));
-    rows.push(kvHTML(t('our_kvRise'), `+${fx(E.phRise, 1)}`, t('our_kvRiseNote') + (E.phBeyond ? `. ${t('phBeyond')}` : '')));
-    rows.push(kvHTML(t('our_kvPh'), M.OUR_PH.map(x => fx(x, 2)).join('–'), ourPhText(E)));
-    rows.push(kvHTML(t('our_kvCond'), t(tray ? 'our_condTray' : 'our_condPot')));
-    return fig + (tray ? '' : `<p class="caution">${esc(t('our_noControl'))}</p>`) +
-      `<div class="ev-rows">${rows.join('')}</div><p class="note">${esc(t('our_scope'))}</p>`;
+    const E = R.ev, tray = E.kind === 'tray', S = D.TEAM.trays.sets, F = D.PH_FIT;
+    const fig = `<figure class="ev-fig">${trayChart(R.c.load, tray)}<figcaption>${esc(t('our_chartCap'))} ${esc(t('our_nNote', { n1: S[0].n.join(' · '), n2: S[1].n.join(' · ') }))}</figcaption></figure>`;
+    const rows = [
+      `<div class="kv"><span>${esc(t('our_kvStats'))}</span><div>${esc(t('our_kvStatsV'))}<small>${S.map(st => esc(t('our_statSet', { n: st.id, b: fx(st.slope, 3), p: fx(st.p, 3), kw: fx(st.kw, 3) }))).join('<br>')}</small></div></div>`,
+      `<div class="kv"><span>${esc(t('our_kvSprout'))}</span><div>${S.map(st => esc(`${t('our_set', { n: st.id })}: ${st.sprouted.join(' · ')}`)).join('<br>')}<small>${esc(t('our_kvSproutS'))}</small></div></div>`,
+      kvHTML(t('our_kvRise'), `+${fx(E.phRise, 1)}`, t('our_kvRiseNote', { a: fx(F.intercept, 2), b: fx(F.slope, 3), r2: fx(F.r2, 3), p: fx(F.p, 3) }) + (E.phBeyond ? `. ${t('phBeyond')}` : '')),
+      kvHTML(t('our_kvPh'), M.OUR_PH.map(x => fx(x, 2)).join('–'), ourPhText(E)),
+      kvHTML(t('our_kvCond'), t('our_condTray'), t('our_condTrayS')),
+    ];
+    return fig + `<div class="ev-rows">${rows.join('')}</div><p class="note">${esc(t('our_scope'))}</p>`;
   }
 
   // part 2: published data (other crops, salinity, lime and sulfur)
@@ -410,11 +376,10 @@
     const v = { name: n, nameIga: n + (b ? '이' : '가'), nameEulreul: n + (b ? '을' : '를'), now: rangeTxt(top.g.now), after: rangeTxt(top.g.after) };
     return `<div class="pills"><span class="pill ref">${esc(t('ref_badge'))}</span></div>` +
       `<h2 class="sub-title" id="refT">${esc(t('res_' + top.verdict, v))}</h2><p class="desc">${esc(t('res_' + top.verdict + 'Desc', v))}</p>` +
-      `<p class="hint">${esc(t('ref_intro'))}</p>` + chipsHTML([`pH ${phRangeTxt(R.ph)}`, t(SCEN_KEY[state.scen])]);
+      `<p class="hint">${esc(t('ref_intro'))}</p>` + chipsHTML([`pH ${phRangeTxt(R.ph)}`]);
   }
 
   function fillCompare(R) {
-    $('#scenSel').innerHTML = M.SCEN.map(k => `<button type="button" aria-pressed="${state.scen === k}" data-scen="${k}">${esc(t(SCEN_KEY[k]))}</button>`).join('');
     $('#cropSel').innerHTML = R.ranked.map(x => `<button type="button" aria-pressed="${x.crop.id === state.cmp}" data-cmp="${x.crop.id}">${esc(cropName(x.crop))}</button>`).join('');
     const row = $('#cropSel'), sb = row.querySelector('[aria-pressed="true"]');
     if (sb && (sb.offsetLeft < row.scrollLeft || sb.offsetLeft + sb.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = Math.max(0, sb.offsetLeft - 20);
@@ -450,7 +415,7 @@
     if (p.action === 'lime' && ph.mode !== 'after') extra.push(t('todoRange'));
     if (p.action === 'sulfur' && p.sulfur.capped) extra.push(t('sulfurCapped'));
     if (p.action === 'sulfur') extra.push(p.sulfur.seasons > 1 ? t('sulfurSplit', { n: p.sulfur.seasons }) : t('sulfurOne'));
-    if (a.by[state.scen].salt < 99.5) extra.push(t('todoSalt', { g: pct(a.by[state.scen].salt) }));
+    if (a.salt < 99.5) extra.push(t('todoSalt', { g: pct(a.salt) }));
     $('#todo').innerHTML = `<h3>${esc(t('todoTitle'))}</h3><p class="do">${esc(main)}</p>` + extra.map(x => `<p class="sm">${esc(x)}</p>`).join('');
   }
 
@@ -465,14 +430,10 @@
   }
 
   function summaryHTML(R) {
-    const sel = k => state.scen === k ? ' class="sel"' : '';
     const ec = R.ec, ph = R.ph;
     const phNote = ph.mode === 'after' ? t('phAfterNote') : `${t('phBase', { b: ph1(ph.base) })} · ${t('phRangeNote')}${ph.beyond ? '. ' + t('phBeyond') : ''}`;
     return `<div class="kv"><span>${esc(t('sumLoad'))}</span><div>${fx(R.c.load, 1)} Mg/ha<small>${esc(R.c.cls ? t('sevName_' + R.c.cls) : t('sevMeasured'))}</small></div></div>
-      <div class="kv"><span>${esc(t('sumEC'))}</span><div><ul>
-        <li${sel('wildfire')}><b>${fx(ec.wildfire[1], 2)}</b>dS/m · ${esc(t('ecWild'))}</li>
-        <li${sel('salty')}><b>${fx(ec.salty, 1)}</b>dS/m · ${esc(t('ecSalty'))}</li>
-        <li${sel('firewood')}><b>${fx(ec.firewood, 1)}</b>dS/m · ${esc(t('ecWorstLong'))}</li></ul></div></div>
+      <div class="kv"><span>${esc(t('sumEC'))}</span><div>${fx(ec, 2)} dS/m<small>${esc(t('ecNote'))}</small></div></div>
       <div class="kv"><span>${esc(t('sumPH'))}</span><div>${phRangeTxt(ph)}<small>${esc(phNote)}</small></div></div>`;
   }
 
@@ -524,9 +485,9 @@
       <span class="badge ${a.verdict} sheet-badge">${esc(t(VKEY[a.verdict]))}</span>
       <div class="duo"><div><small>${esc(t('gNow'))}</small><b>${rangeTxt(a.g.now)}</b></div><div class="${none ? '' : 'up'}"><small>${esc(t('gAfter'))}</small><b>${rangeTxt(a.g.after)}</b></div></div>
       <p class="ph-line"><span class="dot s${a.phWorst}"></span><span>${esc(phText(a))} · ${esc(t('phLine', { o1: ph1(cr.ph[0]), o2: ph1(cr.ph[1]), a1: ph1(cr.phAbs[0]), a2: ph1(cr.phAbs[1]) }))}</span></p>
-      ${a.germRisk ? `<p class="caution">${esc(t('germW', { ec: fx(a.ecSel, 1) }))}</p>` : ''}
+      ${a.germRisk ? `<p class="caution">${esc(t('germW', { ec: fx(a.ec, 1) }))}</p>` : ''}
       <h3 class="sheet-h">${esc(t('todoTitle'))}</h3><ul class="bul">${adviceList(a, R.ph).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-      <h3 class="sheet-h">${esc(t('saltOnly'))}</h3><p class="small">${M.SCEN.map(k => `${esc(t(SCEN_KEY[k]))} ${pct(a.salt[k])}%`).join(' · ')}</p>
+      <h3 class="sheet-h">${esc(t('saltOnly'))}</h3><p class="small">${esc(t('saltOnlyV', { ec: fx(a.ec, 2), g: pct(a.salt) }))}</p>
       <h3 class="sheet-h">${esc(t('evTitle'))}</h3><span class="evtag ${cr.measured ? 'm' : 'l'}">${esc(t(cr.measured ? 'evMeasured' : 'evLit'))}</span>
       ${cr.measured ? `<p class="small">${esc(t('teamNote'))}</p><p class="small">${esc(t('barleyPh'))}</p><p class="small">${esc(t('barleyField'))}</p>` : ''}
       <p class="small">${esc(t('saltSrc', { a: fx(cr.a, 1), ec0: fx(cr.ec0, 1), src: cr.salt === 'FAO 29' ? 'Ayers & Westcot, 1985' : 'Maas, 1990' }))} ${esc(t(cr.phTeam ? 'phSrcBarley' : 'phSrc'))}.</p>`;
@@ -686,7 +647,6 @@
           <p class="legend"><span><span class="ref-sw"></span>${esc(t('cmpRef'))}</span><span id="ghostL" hidden><span class="ghost-sw"></span>${esc(t('cmpGhost'))}</span></p>
           <p class="legend-note">${esc(t('cmpShape'))}</p>
           <div class="todo" id="todo" aria-live="polite"></div>
-          <p class="lbl" id="scenL">${esc(t('scenTry'))}</p><div class="seg" id="scenSel" role="group" aria-labelledby="scenL"></div>
           <button type="button" class="btn-text" id="replay">${esc(t('replay'))}</button>
         </section>
         <section class="card" aria-labelledby="cropsT"><h2 class="sec-title" id="cropsT">${esc(t('cropsTitle'))}</h2><p class="sec-desc">${esc(t('cropsHint'))}</p><ul class="rows" id="crops"></ul></section>
@@ -746,7 +706,6 @@
       return;
     }
     const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
-    const sc = e.target.closest('[data-scen]'); if (sc) { state.scen = sc.dataset.scen; updateResult(true); return; }
     const cm = e.target.closest('[data-cmp]'); if (cm) { state.cmp = cm.dataset.cmp; updateResult(false); return; }
     const cr = e.target.closest('[data-crop]'); if (cr) { openSheet({ type: 'crop', id: cr.dataset.crop }); return; }
     if (e.target.closest('#replay')) { play(true); return; }

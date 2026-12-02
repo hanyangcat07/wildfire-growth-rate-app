@@ -9,6 +9,7 @@
   --brand: #0c8546; --brand-press: #0a6f3a; --brand-text: #0c8546; --brand-weak: #e6f4ec; --brand-off: #a9d6bd;
   --fix: #0e6e7c; --fix-weak: #e3f3f5; --warn: #b25e00; --warn-weak: #fff1e0; --bad: #d22e2e; --bad-weak: #fdecec;
   --dim: rgba(0, 0, 0, .48); --shadow: 0 -1px 0 rgba(0, 0, 0, .04);
+  --set1: #0c8546; --set2: #3182f6;   /* tray chart sets (validated: CVD ΔE 25.9, contrast ≥ 3:1) */
   --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
   color-scheme: light;
 }
@@ -20,6 +21,7 @@
     --brand-text: #4cc98a; --brand-weak: #1b3326; --brand-off: #2d5a42;
     --fix: #5cc6d3; --fix-weak: #163035; --warn: #f2a541; --warn-weak: #3a2a14; --bad: #ff7b7b; --bad-weak: #3a1c1c;
     --dim: rgba(0, 0, 0, .64); --shadow: 0 -1px 0 rgba(255, 255, 255, .06);
+    --set1: #2fb06f; --set2: #4c8ff5;
     color-scheme: dark;
   }
 }
@@ -29,6 +31,7 @@
   --brand-text: #4cc98a; --brand-weak: #1b3326; --brand-off: #2d5a42;
   --fix: #5cc6d3; --fix-weak: #163035; --warn: #f2a541; --warn-weak: #3a2a14; --bad: #ff7b7b; --bad-weak: #3a1c1c;
   --dim: rgba(0, 0, 0, .64); --shadow: 0 -1px 0 rgba(255, 255, 255, .06);
+  --set1: #2fb06f; --set2: #4c8ff5;
   color-scheme: dark;
 }
 
@@ -154,10 +157,9 @@ button { font: inherit; color: inherit; }
 .ev-fig svg { width: 100%; height: auto; display: block; overflow: visible; }
 .ev-fig figcaption { margin-top: 12px; font-size: 13px; line-height: 1.55; color: var(--text3); }
 .ev-rows { margin-top: 8px; }
-#ourCard .caution { margin-top: 16px; }
 #ourCard .note { margin-top: 12px; font-size: 14px; }
-.ch-bar { fill: var(--brand-text); }
-.ch-bar0 { fill: var(--text4); }
+.ch-s1 { fill: var(--set1); }
+.ch-s2 { fill: var(--set2); }
 .ch-ci { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linecap: round; }
 .ch-ref { stroke: var(--text4); stroke-width: 1; stroke-dasharray: 3 3; }
 .ch-base { stroke: var(--fill2); stroke-width: 1; }
@@ -167,7 +169,6 @@ button { font: inherit; color: inherit; }
 .ch-t { fill: var(--text3); font-family: var(--font); font-size: 11px; }
 .ch-h { fill: var(--text3); font-family: var(--font); font-size: 11px; font-weight: 600; }
 .ch-v { fill: var(--text); font-family: var(--font); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.ev-hl { fill: var(--brand-weak); }
 .sec-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.4; margin: 0; }
 .sec-desc { font-size: 15px; color: var(--text3); margin: 6px 0 0; line-height: 1.5; }
 .lbl { font-size: 13px; font-weight: 600; color: var(--text3); margin: 18px 0 8px; }

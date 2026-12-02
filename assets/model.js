@@ -20,19 +20,14 @@
   }
   const frameToLoad = g => g / 4;     // ash (g) in a 20 x 20 cm frame -> Mg/ha (1 Mg/ha = 0.01 g/cm²)
 
-  // ---- soil-water EC in the root zone (same equation as the simulator, f = 1)
-  const ecFrom = (load, ashEC) => ashEC * D.GEOM.ratio * load / (100 * D.GEOM.depth * D.GEOM.porosity);
-  function ecScenarios(load) {
-    return {
-      wildfire: D.ASH_EC.wildfire.map(k => ecFrom(load, k)),
-      salty: ecFrom(load, D.ASH_EC.salty),
-      firewood: ecFrom(load, D.ASH_EC.firewood),
-    };
-  }
+  // ---- soil-water EC in the root zone: the team's final report, EC = 33 × 5 × ash ÷ (soil volume × 0.71), per unit area
+  const ecFrom = (load, ashEC = D.ASH_EC) => ashEC * D.GEOM.ratio * load / (100 * D.GEOM.depth * D.GEOM.porosity);
   const growth = (ec, c) => clamp(100 - (100 / (c.ec0 - c.a)) * (ec - c.a), 0, 100);   // Maas & Hoffman (1977)
 
-  // ---- soil pH: rise from the team's measurement, linear through the origin, only inside the tested range
-  const PH_SLOPE = (() => { const { loads: L, ph } = D.PH_MEAS; let sxy = 0, sxx = 0; for (let i = 0; i < L.length; i++) { sxy += L[i] * (ph[i] - ph[0]); sxx += L[i] * L[i]; } return sxy / sxx; })();
+  // ---- soil pH: slope of the report's regression of tray soil pH on load (pH = 5.77 + 0.279 × load), only inside the
+  // tested range. The rise is added to this ground's own pH, so the intercept is not used.
+  const PH_SLOPE = (() => { const { loads: x, ph: y } = D.PH_MEAS, n = x.length, mx = x.reduce((a, b) => a + b) / n, my = y.reduce((a, b) => a + b) / n;
+    let sxy = 0, sxx = 0; for (let i = 0; i < n; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; } return sxy / sxx; })();
   const PH_MAXLOAD = Math.max(...D.PH_MEAS.loads);
   function phPrediction(load, input) {
     // input: { mode: 'after' | 'before' | 'unknown', value }
@@ -96,24 +91,17 @@
   }
 
   // ---- one crop's assessment. Growth = the more limiting of salt and pH (law of the minimum, as in Ecocrop)
-  const SCEN = ['wildfire', 'salty', 'firewood'];
   const VR = { yes: 3, fix: 2, maybe: 1, no: 0 };
-  function assess(c, load, ph, texture = 'loam', scen = 'wildfire') {
-    const ec = ecScenarios(load);
-    const salt = { wildfire: Math.min(...ec.wildfire.map(e => growth(e, c))), salty: growth(ec.salty, c), firewood: growth(ec.firewood, c) };
+  function assess(c, load, ph, texture = 'loam') {
+    const ec = ecFrom(load), salt = growth(ec, c);
     const suit = phSuitRange(ph.lo, ph.hi, c);
     const plan = adjustPlan(c, ph, texture);
     // after the change: pH inside the best range, unless the sulfur need is beyond the table
     const afterSuit = plan.action === 'none' ? null : (plan.phAfter != null ? phSuit(plan.phAfter, c) : 1);
-    const by = {};
-    SCEN.forEach(k => {
-      const now = { lo: Math.min(salt[k], 100 * suit.min), hi: Math.min(salt[k], 100 * suit.max) };
-      const after = afterSuit == null ? { lo: now.lo, hi: now.hi } : { lo: Math.min(salt[k], 100 * afterSuit), hi: Math.min(salt[k], 100 * afterSuit) };
-      by[k] = { now, after, salt: salt[k], saltLimited: salt[k] < 100 - 1e-9 };
-    });
-    const ecSel = scen === 'wildfire' ? ec.wildfire[1] : ec[scen];
-    const germRisk = !!c.germ && ecSel > D.GERM_LIMIT;
-    const g = by[scen];
+    const now = { lo: Math.min(salt, 100 * suit.min), hi: Math.min(salt, 100 * suit.max) };
+    const after = afterSuit == null ? { lo: now.lo, hi: now.hi } : { lo: Math.min(salt, 100 * afterSuit), hi: Math.min(salt, 100 * afterSuit) };
+    const g = { now, after, salt, saltLimited: salt < 100 - 1e-9 };
+    const germRisk = !!c.germ && ec > D.GERM_LIMIT;
     let verdict;
     if (g.after.lo < D.YIELD_LINES[1]) verdict = 'no';
     else if (germRisk || g.after.lo < D.YIELD_LINES[0]) verdict = 'maybe';
@@ -123,21 +111,16 @@
     const phWorst = Math.min(sLo, sHi), phBest = Math.max(sLo, sHi);
     const tooHigh = ph.hi > c.ph[1], tooLow = ph.lo < c.ph[0];
     const score = VR[verdict] * 1e6 + g.after.lo * 1e3 + g.now.lo + g.now.hi / 1e3;
-    return { crop: c, ec, ecSel, salt, suit, plan, by, g, germRisk, verdict, sLo, sHi, phWorst, phBest, tooHigh, tooLow, score };
+    return { crop: c, ec, salt, suit, plan, g, germRisk, verdict, sLo, sHi, phWorst, phBest, tooHigh, tooLow, score };
   }
-  function rank(load, ph, texture, scen) { return D.CROPS.map(c => assess(c, load, ph, texture, scen)).sort((a, b) => b.score - a.score); }
+  function rank(load, ph, texture) { return D.CROPS.map(c => assess(c, load, ph, texture)).sort((a, b) => b.score - a.score); }
 
-  // ---- our experiment only (no literature): which of our tests had at least as much ash as this ground
-  const LOAD_TOL = 0.05;   // 34 g in the frame = 8.5 Mg/ha counts as the 8.54 Mg/ha tray dose
-  const OUR_PH = [Math.min(...D.PH_MEAS.ph), Math.max(...D.PH_MEAS.ph)];   // tray soil pH with no barley height difference
+  // ---- our experiment only (no literature): is this ground's ash inside the range we tested (0–7.79 Mg/ha)?
+  const LOAD_TOL = 0.05;   // 31.2 g in the frame = 7.8 Mg/ha counts as the 7.79 Mg/ha tray dose
+  const OUR_PH = [Math.min(...D.PH_MEAS.ph), Math.max(...D.PH_MEAS.ph)];   // tray soil pH with no significant barley height difference
   function ourEvidence(load) {
-    const trayTop = D.TEAM.trays.loads[D.TEAM.trays.loads.length - 1];
     const phRise = PH_SLOPE * Math.min(load, PH_MAXLOAD), phBeyond = load > PH_MAXLOAD + LOAD_TOL;
-    if (load <= trayTop + LOAD_TOL) return { kind: 'tray', phRise, phBeyond };
-    const pots = D.TEAM.pots.filter(p => p.load > trayTop);
-    const pot = pots.find(p => load <= p.load + LOAD_TOL);
-    if (pot) return { kind: 'pot', pot, same: Math.abs(load - pot.load) <= LOAD_TOL, phRise, phBeyond };
-    return { kind: 'beyond', pot: pots[pots.length - 1], same: false, phRise, phBeyond };
+    return { kind: load <= PH_MAXLOAD + LOAD_TOL ? 'tray' : 'beyond', top: PH_MAXLOAD, phRise, phBeyond };
   }
   // where a pH value sits against the tray soil pH range of our experiment.
   // 'edge' = just outside the measured values but inside the barley range, which widens them to one decimal (5.6–7.8)
@@ -148,7 +131,7 @@
     return v < OUR_PH[0] ? 'low' : 'high';
   }
 
-  const api = { clamp, severityFromAnswers, frameToLoad, ecFrom, ecScenarios, growth, PH_SLOPE, PH_MAXLOAD, phPrediction, phStatus,
-    phSuit, phSuitRange, limeToTarget, limeTarget, limePlan, sulfurPlan, adjustPlan, SCEN, assess, rank, OUR_PH, ourEvidence, ourPhStatus };
+  const api = { clamp, severityFromAnswers, frameToLoad, ecFrom, growth, PH_SLOPE, PH_MAXLOAD, phPrediction, phStatus,
+    phSuit, phSuitRange, limeToTarget, limeTarget, limePlan, sulfurPlan, adjustPlan, assess, rank, OUR_PH, ourEvidence, ourPhStatus };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PFG_MODEL = api;
 })(typeof window !== 'undefined' ? window : globalThis);
