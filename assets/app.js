@@ -579,11 +579,11 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.sheet) history.back(); });
 
   // ---------- screens ----------
-  // English spellings match the team's poster and presentation script
+  // English names as the team members spell them (given by the team, 2 Dec 2026)
   const TEAM_NAMES = [
-    { ko: '안상현', en: 'An Sang-hyun' }, { ko: '오정효', en: 'Oh Jeong-hyo' }, { ko: '이준우', en: 'Lee Jun-woo' },
-    { ko: '윤상철', en: 'Yoon Sang-cheol' }, { ko: '이현진', en: 'Lee Hyun-jin' }, { ko: '박지훈', en: 'Park Ji-hoon' },
-    { ko: '서한슬', en: 'Seo Han-seul' },
+    { ko: '안상현', en: 'Ahn Sanghyun' }, { ko: '오정효', en: 'Oh Junghyo' }, { ko: '이준우', en: 'Lee Junwoo' },
+    { ko: '윤상철', en: 'Yun Sangcheol' }, { ko: '이현진', en: 'Lee Hyeonjin' }, { ko: '박지훈', en: 'Park Jihun' },
+    { ko: '서한슬', en: 'Seo Hanseul' },
   ];
   const SCREENS = {
     intro(scr) {
