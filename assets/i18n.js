@@ -25,7 +25,7 @@
     introArt: { ko: '칸마다 재를 다르게 넣고 보리를 길렀어요', en: 'Barley grown with four amounts of ash per cell' },
     introArtLabel: { ko: '재를 0, 0.17, 0.46, 0.99 g 넣은 칸의 흙 pH는 각각 5.8, 5.7, 7.2, 7.8이었고, 보리는 모두 비슷하게 자랐어요.', en: 'Cells with 0, 0.17, 0.46 and 0.99 g of ash had soil pH 5.8, 5.7, 7.2 and 7.8, and similar barley height.' },
     introQ: { ko: '연구 질문', en: 'Research question' },
-    introQv: { ko: '산불 재가 많을수록 식물이 덜 자랄까요?', en: 'Does more wildfire ash slow plant growth?' },
+    introQv: { ko: '산불의 재가 식물의 생장에 미치는 영향은 어떻게 될까요?', en: 'How does wildfire ash affect plant growth?' },
     introE: { ko: '실험', en: 'Experiment' },
     introEv: { ko: '모종판 칸에 재를 각각 0, 0.17, 0.46, 0.99 g 뿌리고 보리를 길렀어요.', en: 'We grew barley in tray cells with 0, 0.17, 0.46 and 0.99 g of ash each.' },
     introR: { ko: '결과', en: 'Result' },
