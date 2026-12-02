@@ -4,7 +4,7 @@
   const D = window.PFG_DATA, M = window.PFG_MODEL, T = window.PFG_T;
   const $ = s => document.querySelector(s);
 
-  const state = { lang: 'ko', screen: 'intro', mode: 'test', answers: {}, frameG: null, phmode: null, phVal: null, texture: null, cmp: null, sheet: null };
+  const state = { cropTab: 'all', lang: 'ko', screen: 'intro', mode: 'test', answers: {}, frameG: null, phmode: null, phVal: null, texture: null, cmp: null, sheet: null };
   state.theme = 'system';
   try { const m = localStorage.getItem('pfg-theme'); if (m === 'light' || m === 'dark') state.theme = m; } catch (e) { /* follows the device */ }
   try { const s = localStorage.getItem('pfg-lang'); if (s === 'ko' || s === 'en') state.lang = s; else throw 0; }
@@ -128,6 +128,17 @@
       return `<path d="M${(x - w).toFixed(1)},${base} Q${(x - w + l * 0.2).toFixed(1)},${(base - h * 0.55).toFixed(1)} ${(x + l).toFixed(1)},${(base - h).toFixed(1)} Q${(x + w + l * 0.3).toFixed(1)},${(base - h * 0.5).toFixed(1)} ${(x + w).toFixed(1)},${base}Z" ${attrs}/>`;
     }).join('');
   }
+  // ---------- severity scale: where this ground sits among the three classes (Santín et al., 2015) ----------
+  function sevScaleHTML(load, lvl) {
+    const max = 40, pos = v => `${(100 * Math.min(v, max) / max).toFixed(1)}%`;
+    const cls = [['low', 'sevLow'], ['mid', 'sevMid'], ['high', 'sevHigh']].map(([k, n]) => ({ k, n, v: D.SEVERITY[k].load }));
+    return `<div class="scale" role="img" aria-label="${esc(t('sevScaleAria', { load: fx(load, 1) }))}">
+      <div class="scale-pin" style="left:${pos(load)}"><span>${esc(t('our_here'))} ${fx(load, 1)}${load > max ? '+' : ''}</span></div>
+      <div class="scale-track"><i style="width:${pos(load)}"></i>${cls.map(c => `<b class="scale-tick" style="left:${pos(c.v)}"></b>`).join('')}<em class="scale-dot" style="left:${pos(load)}"></em></div>
+      <div class="scale-labels">${cls.map(c => `<span style="left:${pos(c.v)}" class="${c.k === lvl ? 'on' : ''}">${esc(t(c.n))}<small>${fx(c.v, 1)}</small></span>`).join('')}</div>
+      <p class="scale-unit">Mg/ha</p></div>`;
+  }
+
   // ---------- crop shapes for the before/after pots ----------
   // Drawing only. Traits follow the floras (see SOURCES, "작물 그림"): barley = 3 spikelets per node and awns longer
   // than the spike; bread wheat = thick spike, awns short or absent; durum = dense spike, very long awns; rye = slender
@@ -419,8 +430,14 @@
     $('#todo').innerHTML = `<h3>${esc(t('todoTitle'))}</h3><p class="do">${esc(main)}</p>` + extra.map(x => `<p class="sm">${esc(x)}</p>`).join('');
   }
 
+  const CROP_TABS = [['all', 'tabAll', () => true], ['good', 'tabGood', v => v === 'yes' || v === 'fix'], ['care', 'tabCare', v => v === 'maybe'], ['no', 'tabNo', v => v === 'no']];
+  function cropTabsHTML(R) {
+    return CROP_TABS.map(([k, n, f]) => { const c = R.ranked.filter(a => f(a.verdict)).length;
+      return `<button type="button" data-ctab="${k}" aria-pressed="${state.cropTab === k}"${c ? '' : ' disabled'}>${esc(t(n))}<small>${c}</small></button>`; }).join('');
+  }
   function cropsHTML(R) {
-    return R.ranked.map(a => {
+    const f = (CROP_TABS.find(x => x[0] === state.cropTab) || CROP_TABS[0])[2];
+    return R.ranked.filter(a => f(a.verdict)).map(a => {
       const cr = a.crop, none = a.plan.action === 'none';
       const val = none ? `${rangeTxt(a.g.now)}` : `${rangeTxt(a.g.now)} → <em>${rangeTxt(a.g.after)}</em>`;
       return `<li><button type="button" class="row" data-crop="${cr.id}">
@@ -429,18 +446,25 @@
     }).join('');
   }
 
+  // land state as three tiles: ash load (wide), soil salinity, soil pH; the longer notes go under the tiles
   function summaryHTML(R) {
-    const ec = R.ec, ph = R.ph;
-    const phNote = ph.mode === 'after' ? t('phAfterNote') : `${t('phBase', { b: ph1(ph.base) })} · ${t('phRangeNote')}${ph.beyond ? '. ' + t('phBeyond') : ''}`;
-    return `<div class="kv"><span>${esc(t('sumLoad'))}</span><div>${fx(R.c.load, 1)} Mg/ha<small>${esc(R.c.cls ? t('sevName_' + R.c.cls) : t('sevMeasured'))}</small></div></div>
-      <div class="kv"><span>${esc(t('sumEC'))}</span><div>${fx(ec, 2)} dS/m<small>${esc(t('ecNote'))}</small></div></div>
-      <div class="kv"><span>${esc(t('sumPH'))}</span><div>${phRangeTxt(ph)}<small>${esc(phNote)}</small></div></div>`;
+    const ec = R.ec, ph = R.ph, tile = (cls, label, value, unit, sub) =>
+      `<div class="tile${cls}"><span class="tile-l">${esc(label)}</span><b class="tile-v">${value}${unit ? `<small>${unit}</small>` : ''}</b><span class="tile-s">${esc(sub)}</span></div>`;
+    const phSub = ph.mode === 'after' ? t('phAfterNote') : t('tilePhS', { b: ph1(ph.base) });
+    const notes = [t('ecNote'), ph.mode === 'after' ? '' : t('phRangeNote'), ph.beyond ? t('phBeyond') : ''].filter(Boolean);
+    return `<div class="tiles">` +
+      tile(' wide', t('sumLoad'), fx(R.c.load, 1), 'Mg/ha', R.c.cls ? t('sevName_' + R.c.cls) : t('sevMeasured')) +
+      tile('', t('sumEC'), fx(ec, 2), 'dS/m', t('tileEcS')) +
+      tile('', t('sumPH'), phRangeTxt(ph), '', phSub) +
+      `</div><ul class="tile-notes">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`;
   }
 
   function updateResult(tween) {
     const R = compute();
     $('#refHead').innerHTML = refHeadHTML(R);
     fillCompare(R);
+    if (!R.ranked.some(a => (CROP_TABS.find(x => x[0] === state.cropTab) || CROP_TABS[0])[2](a.verdict))) state.cropTab = 'all';
+    $('#cropTabs').innerHTML = cropTabsHTML(R);
     $('#crops').innerHTML = cropsHTML(R);
     $('#summary').innerHTML = summaryHTML(R);
     if (anim.played) play(!tween); else { anim.now = anim.after = 0; drawFrame(0, 0); }
@@ -598,11 +622,7 @@
       const c = currentLoad(), lvl = c.cls;
       let h = title(t(c.source === 'measure' ? 'sevTitle_measure' : 'sevTitle_' + lvl)) +
         `<div class="big-num">${fx(c.load, 1)}<small>Mg/ha</small></div><p class="desc">${esc(t('sevDesc', { load: fx(c.load, 1) }))}</p>`;
-      if (lvl) {
-        const idx = { low: 0, mid: 1, high: 2 }[lvl];
-        h += `<div class="gauge" aria-hidden="true">${[0, 1, 2].map(i => `<span class="${i <= idx ? 'on' : ''}"></span>`).join('')}</div>
-          <div class="gauge-l" aria-hidden="true">${['sevLow', 'sevMid', 'sevHigh'].map((k, i) => i === idx ? `<b>${esc(t(k))}</b>` : `<span>${esc(t(k))}</span>`).join('')}</div>`;
-      }
+      h += sevScaleHTML(c.load, lvl);
       if (c.basis === 'moderate') h += `<p class="note">${esc(t('sevBasisModerate'))}</p>`;
       if (c.basis === 'ash') h += `<p class="note">${esc(t('sevBasisAsh'))}</p>`;
       if (c.source === 'test') h += `<p class="hint">${esc(t('sevSrc'))}</p>`;
@@ -649,7 +669,7 @@
           <div class="todo" id="todo" aria-live="polite"></div>
           <button type="button" class="btn-text" id="replay">${esc(t('replay'))}</button>
         </section>
-        <section class="card" aria-labelledby="cropsT"><h2 class="sec-title" id="cropsT">${esc(t('cropsTitle'))}</h2><p class="sec-desc">${esc(t('cropsHint'))}</p><ul class="rows" id="crops"></ul></section>
+        <section class="card" aria-labelledby="cropsT"><h2 class="sec-title" id="cropsT">${esc(t('cropsTitle'))}</h2><p class="sec-desc">${esc(t('cropsHint'))}</p><div class="seg four" id="cropTabs" role="group" aria-label="${esc(t('tabLabel'))}"></div><ul class="rows" id="crops"></ul></section>
         <section class="card" aria-labelledby="sumT"><h2 class="sec-title" id="sumT">${esc(t('sumTitle'))}</h2><div id="summary"></div></section>
         <button type="button" class="link-row" data-go="about"><span>${esc(t('aboutLink'))}</span>${CHEV}</button>
         <div class="end"><button type="button" class="btn secondary" id="restart">${esc(t('restart'))}</button></div>
@@ -664,12 +684,13 @@
     },
     about(scr) {
       const how = ['how1', 'how2', 'how3', 'how4', 'howPH', 'howMin', 'howAfter', 'how5'], lims = ['lim1', 'lim2', 'lim3', 'lim4', 'lim5', 'lim6', 'lim7', 'lim8', 'lim9', 'lim10', 'lim11'];
-      scr.innerHTML = title(t('aboutTitle')) +
-        `<section class="about-sec"><h2>${esc(t('howTitle'))}</h2><ol>${how.map(k => `<li>${esc(t(k))}</li>`).join('')}</ol></section>` +
-        `<section class="about-sec"><h2>${esc(t('limitsTitle'))}</h2><ul>${lims.map(k => `<li>${esc(t(k))}</li>`).join('')}</ul></section>` +
-        `<section class="about-sec"><h2>${esc(t('sourcesTitle'))}</h2><ul class="src">${D.SOURCES.map(s => `<li><b>${esc(L(s.item))}</b><span>${esc(L(s.value))}</span><i>${esc(L(s.src))}</i></li>`).join('')}</ul></section>` +
-        `<section class="about-sec"><h2>${esc(t('refsTitle'))}</h2><ul class="refs">${D.REFERENCES.map(r => `<li>${r}</li>`).join('')}</ul></section>` +
-        `<p class="foot">${esc(t('foot'))}<br><b>안상현, 오정효, 이준우, 윤상철, 이현진, 박지훈, 서한슬</b></p>`;
+      const acc = (open, head, count, body) => `<details class="acc"${open ? ' open' : ''}><summary><span>${esc(head)}</span><small>${esc(count)}</small>${CHEV}</summary><div class="acc-body">${body}</div></details>`;
+      scr.innerHTML = title(t('aboutTitle')) + `<div class="accs">` +
+        acc(true, t('howTitle'), t('accCount', { n: how.length }), `<ol>${how.map(k => `<li>${esc(t(k))}</li>`).join('')}</ol>`) +
+        acc(false, t('limitsTitle'), t('accCount', { n: lims.length }), `<ul>${lims.map(k => `<li>${esc(t(k))}</li>`).join('')}</ul>`) +
+        acc(false, t('sourcesTitle'), t('accCount', { n: D.SOURCES.length }), `<ul class="src">${D.SOURCES.map(s => `<li><b>${esc(L(s.item))}</b><span>${esc(L(s.value))}</span><i>${esc(L(s.src))}</i></li>`).join('')}</ul>`) +
+        acc(false, t('refsTitle'), t('accCount', { n: D.REFERENCES.length }), `<ul class="refs">${D.REFERENCES.map(r => `<li>${r}</li>`).join('')}</ul>`) +
+        `</div><p class="foot">${esc(t('foot'))}<br><b>${TEAM_NAMES.map(n => esc(n[state.lang] || n.ko)).join(', ')}</b></p>`;
       setCTA(null);
     },
   };
@@ -709,6 +730,7 @@
     const cm = e.target.closest('[data-cmp]'); if (cm) { state.cmp = cm.dataset.cmp; updateResult(false); return; }
     const cr = e.target.closest('[data-crop]'); if (cr) { openSheet({ type: 'crop', id: cr.dataset.crop }); return; }
     if (e.target.closest('#replay')) { play(true); return; }
+    const ct = e.target.closest('[data-ctab]'); if (ct && !ct.disabled) { state.cropTab = ct.dataset.ctab; const R = compute(); $('#cropTabs').innerHTML = cropTabsHTML(R); $('#crops').innerHTML = cropsHTML(R); return; }
     if (e.target.closest('#restart')) { state.answers = {}; state.mode = 'test'; state.frameG = null; state.phmode = null; state.phVal = null; state.texture = null; state.cmp = null; go('trees'); }
   });
   $('#langBtn').addEventListener('click', () => {

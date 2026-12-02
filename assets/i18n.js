@@ -79,6 +79,7 @@
     sevSrc: { ko: '산불 세기에 따른 재의 양은 호주 산불 현장에서 잰 값을 썼어요 (Santín et al., 2015).', en: 'Ash amounts by severity were measured after an Australian wildfire (Santín et al., 2015).' },
     sevBasisModerate: { ko: '잎은 초록색인데 덤불까지 탔다면 그 중간쯤 되는 등급이에요. 참고한 연구에서는 이 등급의 재를 재지 않아서, 한 단계 높은 등급으로 계산했어요.', en: 'Green crowns with burnt shrubs is an in-between class the study did not sample, so the app uses the next class up.' },
     sevBasisAsh: { ko: '나무가 없는 곳은 재 색깔만 보고 짐작해요. 재 무게를 직접 재면 더 정확해요.', en: 'Without trees the class comes from ash colour. Weighing the ash is more reliable.' },
+    sevScaleAria: { ko: '산불 세기 눈금에서 이 땅은 {load} Mg/ha예요. 약한 산불은 6.0, 중간 산불은 15.9, 센 산불은 34.2 Mg/ha예요.', en: 'On the severity scale this ground is at {load} Mg/ha. Low severity is 6.0, medium 15.9 and high 34.2 Mg/ha.' },
 
     // pH and texture
     qPh: { ko: '흙 pH를 알고 있나요?', en: 'Do you know the soil pH?' },
@@ -176,7 +177,12 @@
 
     cropsTitle: { ko: '작물별로 보기', en: 'All crops' },
     cropsHint: { ko: '지금 그대로일 때와 pH를 맞췄을 때 얼마나 자랄지 보여줘요. 누르면 자세히 볼 수 있어요.', en: 'Expected growth now and with pH corrected. Tap a crop for details.' },
-    vYes: { ko: '추천', en: 'Recommended' }, vFix: { ko: '흙 바꾸면 추천', en: 'Good after pH fix' }, vMaybe: { ko: '조건부', en: 'With care' }, vNo: { ko: '비추천', en: 'Not advised' },
+    tabLabel: { ko: '판정별로 보기', en: 'Filter by verdict' },
+    tabAll: { ko: '전체', en: 'All' },
+    tabGood: { ko: '추천', en: 'Good' },
+    tabCare: { ko: '조건부', en: 'With care' },
+    tabNo: { ko: '비추천', en: 'Avoid' },
+    vYes: { ko: '추천', en: 'Recommended' }, vFix: { ko: '흙 바꾸면 추천', en: 'Good after pH fix' }, vMaybe: { ko: '조건부', en: 'With care' }, vNo: { ko: '비추천', en: 'Avoid' },
     useGrain: { ko: '곡물', en: 'Grain' }, useCover: { ko: '땅을 덮는 풀', en: 'Cover grass' },
     gNow: { ko: '지금', en: 'Now' }, gAfter: { ko: 'pH를 맞추면', en: 'pH corrected' },
     phLine: { ko: '알맞은 pH {o1}–{o2} · 자랄 수 있는 pH {a1}–{a2}', en: 'Best pH {o1}–{o2} · can grow at {a1}–{a2}' },
@@ -204,6 +210,8 @@
     sumEC: { ko: '흙 속 염도 (EC, 계산값)', en: 'Soil salinity (EC, calculated)' },
     ecNote: { ko: '재 EC 33 dS/m(Neina et al., 2020)로 계산한 값이에요. 팀 최종 보고서와 같은 식이에요.', en: 'Calculated with ash EC 33 dS/m (Neina et al., 2020), the same formula as the team’s final report.' },
     sumPH: { ko: '흙 pH', en: 'Soil pH' },
+    tileEcS: { ko: '재 EC 33 dS/m 기준', en: 'Ash EC 33 dS/m' },
+    tilePhS: { ko: '원래 pH {b} 기준', en: 'Base pH {b}' },
     phAfterNote: { ko: '불이 난 뒤 잰 값이에요', en: 'Measured after the fire' },
     phRangeNote: { ko: '재가 pH를 전혀 올리지 않은 경우부터, 우리 실험만큼 올린 경우까지예요', en: 'From no rise to the rise our experiment ash caused' },
     phBeyond: { ko: '실험한 범위(7.79 Mg/ha)보다 재가 많아서 실제로는 더 오를 수 있어요', en: 'More ash than we tested (7.79 Mg/ha), so it may rise further' },
@@ -234,6 +242,7 @@
     lim11: { ko: '흙을 바꾼 뒤 100%라는 건, 모델이 따지는 두 가지(염분과 pH)가 더는 문제가 되지 않는다는 뜻이에요. 양분, 물, 병해충 같은 다른 조건은 계산에 넣지 않았어요.', en: '100% after the change means the two things the model checks, salt and pH, no longer limit growth. Nutrients, water, pests and other conditions are not included.' },
     sourcesTitle: { ko: '숫자의 출처', en: 'Where the numbers come from' },
     refsTitle: { ko: '참고문헌', en: 'References' },
+    accCount: { ko: '{n}개', en: '{n}' },
     iosInstall: { ko: '아이폰에서는 Safari 아래쪽 공유 버튼을 누르고 "홈 화면에 추가"를 고르세요', en: 'On iPhone, tap Share in Safari, then "Add to Home Screen"' },
   };
 })(typeof window !== 'undefined' ? window : globalThis);
