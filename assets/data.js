@@ -101,11 +101,14 @@
     { item: { ko: '정확한 석회 양을 정하는 방법 (완충 pH 검사)', en: 'Exact lime rate from a buffer pH test' }, value: '—', src: 'Hannan (n.d.); Ippolito & Bauder (2021)' },
     { item: { ko: '보리 실험값', en: 'Barley measurements' }, value: { ko: '모종판 46포기 · 화분 4개', en: '46 tray plants · 4 pots' }, src: { ko: '팀 기록표', en: 'Team record sheet' } },
     { item: { ko: '재 양에 따른 보리 키 (재가 없는 칸 = 100%)', en: 'Barley height by ash dose (no ash = 100%)' }, value: { ko: '1.5 · 4.0 · 8.5 Mg/ha에서 101 · 84 · 124% (차이 없음, p = 0.47)', en: '101, 84 and 124% at 1.5, 4.0 and 8.5 Mg/ha (no difference, p = 0.47)' }, src: { ko: '팀 기록표 (11/6, 46포기); log(키) = 재 수준 + 세트로 계산한 값과 95% 신뢰구간, 이원분산분석', en: 'Team record sheet (6 Nov, 46 plants); log(height) = ash level + set, with 95% confidence intervals; two-way ANOVA' } },
+    { item: { ko: '작물 그림 모양 (전후 비교 화분)', en: 'Crop drawings (before/after pots)' }, value: { ko: '보리: 마디마다 낟알 3개, 긴 까락 · 밀: 굵은 이삭, 까락이 짧거나 없음 · 듀럼밀: 촘촘한 이삭, 아주 긴 까락 · 호밀: 가는 이삭, 짧은 까락, 익으면 자주 고개를 숙임 · 키 큰 위트그라스: 포기로 자람, 좁은 초록~청록색 잎, 길게 곧은 이삭에 낟알이 띄엄띄엄 · 크레스티드 위트그라스: 포기로 자람, 빗 모양 이삭(페어웨이는 잎이 가늘고 이삭이 짧고 넓으며 위로 갈수록 좁아짐, 스탠더드는 이삭이 더 김). 키는 작물마다 다 자랐을 때를 100%로 맞춰 그림', en: 'barley: three grains per node, long awns; bread wheat: thick spike, awns short or absent; durum: dense spike, very long awns; rye: slender spike, short awns, often nodding when ripe; tall wheatgrass: bunchgrass, narrow green to bluish leaves, long erect spike with spaced spikelets; crested wheatgrasses: bunchgrasses with comb-like spikes (fairway: finer leaves, short broad spike tapering at the top; standard: longer spike). Each crop is drawn so its full size reaches 100%' }, src: 'Flora of North America Editorial Committee (2007); Clayton et al. (2006–); Scheinost et al. (2008); Wolf et al. (2024)' },
     { item: { ko: '보리 싹 수 (모종판 · 화분)', en: 'Barley seedlings (trays, pots)' }, value: { ko: '모종판 18알 중 13 · 13 · 14 · 10 (p = 0.25), 화분 3알 중 0 · 0 · 3 · 1', en: 'trays 13, 13, 14 and 10 of 18 (p = 0.25); pots 0, 0, 3 and 1 of 3' }, src: { ko: '팀 기록표; 세트를 함께 넣은 로지스틱 회귀', en: 'Team record sheet; logistic regression with set' } },
   ];
 
   const REFERENCES = [
     'Ayers, R. S., & Westcot, D. W. (1985). <i>Water quality for agriculture</i> (FAO Irrigation and Drainage Paper No. 29, Rev. 1). Food and Agriculture Organization of the United Nations.',
+    'Clayton, W. D., Vorontsova, M. S., Harman, K. T., & Williamson, H. (2006–). <i>GrassBase – The online world grass flora</i>. Royal Botanic Gardens, Kew. https://www.kew.org/data/grasses-db.html',
+    'Flora of North America Editorial Committee. (Ed.). (2007). <i>Flora of North America north of Mexico: Vol. 24. Magnoliophyta: Commelinidae (in part): Poaceae, part 1</i>. Oxford University Press.',
     'Food and Agriculture Organization of the United Nations. (n.d.). <i>Ecocrop</i> [Database]. https://ecocrop.apps.fao.org/ecocrop/srv/en/home',
     'Hannan, J. (n.d.). <i>How to change your soil’s pH</i>. Iowa State University Extension and Outreach. https://yardandgarden.extension.iastate.edu/how-to/how-change-your-soils-ph',
     'Hijmans, R. J. (2021). <i>Recocrop: Estimating environmental suitability for plants</i> (Version 0.4-0) [Computer software]. https://github.com/cropmodels/Recocrop',
@@ -120,7 +123,9 @@
     'Ramirez-Villegas, J., Jarvis, A., & Läderach, P. (2013). Empirical approaches for assessing impacts of climate change on agriculture: The EcoCrop model and a case study with grain sorghum. <i>Agricultural and Forest Meteorology, 170</i>, 67–78. https://doi.org/10.1016/j.agrformet.2011.09.005',
     'Richards, L. A. (Ed.). (1954). <i>Diagnosis and improvement of saline and alkali soils</i> (Agriculture Handbook No. 60). U.S. Department of Agriculture.',
     'Santín, C., Doerr, S. H., Otero, X. L., & Chafer, C. J. (2015). Quantity, composition and water contamination potential of ash produced under different wildfire severities. <i>Environmental Research, 142</i>, 297–308. https://doi.org/10.1016/j.envres.2015.06.041',
+    'Scheinost, P., Tilley, D., Ogle, D., & Stannard, M. (2008). <i>Plant guide for tall wheatgrass (Thinopyrum ponticum)</i>. USDA Natural Resources Conservation Service, Pullman Plant Materials Center. https://plants.usda.gov/DocumentLibrary/plantguide/pdf/pg_thpo7.pdf',
     'Van der Ploeg, R. R., Böhm, W., & Kirkham, M. B. (1999). On the origin of the theory of mineral nutrition of plants and the law of the minimum. <i>Soil Science Society of America Journal, 63</i>(5), 1055–1062.',
+    'Wolf, M., Tilley, D., & Ogle, D. (2024). <i>Plant guide for crested wheatgrass (Agropyron cristatum) and desert wheatgrass (Agropyron desertorum)</i>. USDA Natural Resources Conservation Service, Aberdeen Plant Materials Center. https://plants.usda.gov/DocumentLibrary/plantguide/pdf/pg_agcr.pdf',
   ];
 
   const api = { SEVERITY, ASH_EC, GEOM, PH_MEAS, PH_DEFAULT, CROPS, GERM_LIMIT, YIELD_LINES, SULFUR_LB, LB_PER_1000FT2_TO_G_PER_M2,

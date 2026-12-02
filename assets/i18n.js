@@ -163,6 +163,7 @@
     cmpSulfur: { ko: '황을 넣으면', en: 'With sulfur' },
     cmpFix: { ko: 'pH를 맞추면', en: 'With pH corrected' },
     cmpSame: { ko: '바꿀 필요 없어요', en: 'Already suits' },
+    cmpShape: { ko: '그림은 작물마다 실제 모양을 따랐고, 키는 다 자랐을 때를 같은 높이(100%)로 맞췄어요.', en: 'Each drawing follows the real crop’s shape; heights are scaled so every crop’s full size reaches the same 100% line.' },
     cmpRef: { ko: '100% = 재가 없고 pH가 알맞을 때', en: '100% = no ash, best pH' },
     cmpGhost: { ko: '점선 = pH가 가장 좋을 때', en: 'Dashed = best case in the pH range' },
     cmpDelta: { ko: '+{d}%p', en: '+{d} points' },

@@ -129,6 +129,112 @@
       return `<path d="M${(x - w).toFixed(1)},${base} Q${(x - w + l * 0.2).toFixed(1)},${(base - h * 0.55).toFixed(1)} ${(x + l).toFixed(1)},${(base - h).toFixed(1)} Q${(x + w + l * 0.3).toFixed(1)},${(base - h * 0.5).toFixed(1)} ${(x + w).toFixed(1)},${base}Z" ${attrs}/>`;
     }).join('');
   }
+  // ---------- crop shapes for the before/after pots ----------
+  // Drawing only. Traits follow the floras (see SOURCES, "작물 그림"): barley = 3 spikelets per node and awns longer
+  // than the spike; bread wheat = thick spike, awns short or absent; durum = dense spike, very long awns; rye = slender
+  // spike, short awns, often nodding when ripe, narrower leaves; tall wheatgrass = bunchgrass, stiff narrow green to
+  // bluish leaves, long erect spike with spikelets spaced apart, awnless; crested wheatgrasses = bunchgrasses with
+  // comb-like spikes (fairway: finer leaves, short broad spike tapering at the top; standard: longer, more oblong spike).
+  // Height is scaled to each crop's own full size, so every crop at 100% reaches the same line.
+  // culms: [base offset, relative height, lean]; head: len, half-width, awn length in px at full size
+  const FORMS = {
+    barley: { culms: [[-8, .93, -10], [-3, 1, -3], [3, .97, 4], [8, .9, 11]], basal: [[-7, -48], [-3, -24], [3, 26], [7, 50]], leafTop: .5, leafW: 3.3, curl: 62, culmLeaf: 2,
+      head: { kind: 'barley', len: 16, w: 3.6, awn: 22 } },
+    wheat: { culms: [[-8, .92, -9], [-3, 1, -3], [3, .97, 4], [8, .9, 10]], basal: [[-7, -46], [-3, -22], [3, 24], [7, 48]], leafTop: .5, leafW: 2.9, curl: 58, culmLeaf: 2,
+      head: { kind: 'wheat', len: 20, w: 3.8, awn: 5 } },
+    durum: { culms: [[-7, .93, -8], [-2, 1, -2], [3, .97, 4], [8, .91, 9]], basal: [[-7, -44], [-3, -20], [3, 22], [7, 46]], leafTop: .5, leafW: 3.4, curl: 52, culmLeaf: 2,
+      head: { kind: 'durum', len: 15, w: 3.8, awn: 28 } },
+    rye: { culms: [[-8, .94, -9], [-3, 1, -4], [2, .98, 3], [7, .95, 8], [11, .88, 13]], basal: [[-7, -50], [-3, -26], [3, 28], [7, 52]], leafTop: .45, leafW: 2.1, curl: 66, culmLeaf: 2,
+      head: { kind: 'rye', len: 21, w: 2.4, awn: 7, nod: 38 } },
+    tallwg: { bunch: true, green: '#4c8a79', culms: [[-6, .92, -7], [-3, 1, -3], [0, .96, 1], [3, .99, 4], [6, .9, 8]],
+      basal: [[-8, -30], [-6, -20], [-4, -12], [-2, -5], [0, 2], [2, 8], [4, 15], [6, 22], [8, 32]], leafTop: .62, leafW: 1.9, curl: 20, culmLeaf: 0,
+      head: { kind: 'sparse', len: 32, w: 2.3, awn: 0 } },
+    fairwg: { bunch: true, culms: [[-6, .9, -12], [-3, .97, -5], [0, 1, 0], [3, .96, 6], [6, .9, 12]],
+      basal: [[-9, -46], [-7, -36], [-5, -26], [-3, -16], [-1, -7], [1, 4], [3, 13], [5, 23], [7, 33], [9, 44]], leafTop: .4, leafW: 1.05, curl: 34, culmLeaf: 0,
+      head: { kind: 'comb', len: 13, w: 4.3, awn: 0, taper: .8 } },
+    stdwg: { bunch: true, culms: [[-6, .91, -10], [-2, 1, -3], [2, .97, 4], [6, .9, 11]],
+      basal: [[-8, -40], [-6, -30], [-3, -19], [-1, -8], [1, 4], [3, 15], [6, 27], [8, 38]], leafTop: .48, leafW: 1.5, curl: 30, culmLeaf: 0,
+      head: { kind: 'comb', len: 17, w: 3.5, awn: 0, taper: .3 } },
+  };
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  const rad = a => a * Math.PI / 180, f1 = v => v.toFixed(1);
+  // one tapered leaf blade starting at (x, y), leaving at angle a (degrees from vertical) and bending by curl
+  function blade(x, y, len, a, curl, w, attrs) {
+    if (len < 0.8) return '';
+    const s0 = Math.sin(rad(a)), c0 = Math.cos(rad(a)), s1 = Math.sin(rad(a + curl)), c1 = Math.cos(rad(a + curl));
+    const cx = x + len * 0.62 * s0, cy = y - len * 0.62 * c0, tx = cx + len * 0.5 * s1, ty = cy - len * 0.5 * c1;
+    const nx = c0 * w, ny = s0 * w;   // perpendicular to the leaving direction
+    return `<path d="M${f1(x - nx)},${f1(y - ny)} Q${f1(cx - nx * 0.55)},${f1(cy - ny * 0.55)} ${f1(tx)},${f1(ty)} Q${f1(cx + nx * 0.55)},${f1(cy + ny * 0.55)} ${f1(x + nx)},${f1(y + ny)}Z" ${attrs}/>`;
+  }
+  // a seed head drawn pointing up from (0, 0) in its own frame
+  function headParts(h, k, ghost, fill) {
+    const L = h.len * k, W = h.w * k, A = h.awn * k;
+    if (L < 1.2) return '';
+    if (ghost) return `<path d="M0,0 Q${f1(-W * 1.15)},${f1(-L * 0.5)} 0,${f1(-L)} Q${f1(W * 1.15)},${f1(-L * 0.5)} 0,0Z" class="ghost-p"/>`;
+    const g = (x, y, rx, ry, rot) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(ry)}" transform="rotate(${f1(rot)} ${f1(x)} ${f1(y)})" fill="${fill}"/>`;
+    const awn = (x, y, dx, len) => len > 0.6 ? `<path d="M${f1(x)},${f1(y)} L${f1(x + dx)},${f1(y - len)}" stroke="${fill}" stroke-width=".55" stroke-linecap="round"/>` : '';
+    let s = `<path d="M0,0 V${f1(-L)}" stroke="${fill}" stroke-width=".8"/>`;
+    if (h.kind === 'barley') {          // three grains at every node, all awned
+      const n = Math.max(3, Math.round(L / 2.7)), st = L / n;
+      for (let i = 0; i < n; i++) {
+        const y = -(i + 0.55) * st;
+        [-1, 0, 1].forEach(sd => { const x = sd * W * 0.72; s += g(x, y, W * 0.36, st * 0.62, sd * 14) + awn(x, y - st * 0.5, sd * A * 0.18, A * (0.9 + 0.1 * i / n)); });
+      }
+    } else if (h.kind === 'sparse') {   // tall wheatgrass: one spikelet per node, spaced apart, no awns
+      const n = 7, st = L / n;
+      for (let i = 0; i < n; i++) { const sd = i % 2 ? 1 : -1, y = -(i + 0.6) * st; s += g(sd * W * 0.45, y, W * 0.42, st * 0.42, sd * 10); }
+    } else if (h.kind === 'comb') {     // crested wheatgrass: spikelets spread like a comb
+      const n = Math.max(4, Math.round(L / 1.5)), st = L / n;
+      for (let i = 0; i < n; i++) {
+        const y = -(i + 0.5) * st, taper = 1 - h.taper * Math.max(0, (i / (n - 1) - 0.35) / 0.65), len = W * taper;
+        [-1, 1].forEach(sd => { s += g(sd * len * 0.42, y - len * 0.3, len * 0.5, st * 0.6, -sd * 40) + awn(sd * len * 0.8, y - len * 0.6, sd * A * 0.6, A); });
+      }
+    } else {                            // wheat, durum, rye: two rows of grains
+      const dense = h.kind === 'durum' ? 2.1 : h.kind === 'rye' ? 2.6 : 2.8;
+      const n = Math.max(4, Math.round(L / dense)), st = L / n, wheat = h.kind === 'wheat', plump = wheat ? 0.6 : 0.5;
+      if (wheat) s += `<path d="M0,${f1(st * 0.2)} Q${f1(-W * 1.15)},${f1(-L * 0.45)} 0,${f1(-L * 1.02)} Q${f1(W * 1.15)},${f1(-L * 0.45)} 0,${f1(st * 0.2)}Z" fill="${fill}" opacity=".7"/>`;
+      for (let i = 0; i < n; i++) {
+        const sd = i % 2 ? 1 : -1, y = -(i + 0.55) * st, x = sd * W * (wheat ? 0.36 : 0.45);
+        s += g(x, y, W * plump, st * (wheat ? 1.05 : 0.85), sd * 12);
+        const al = h.kind === 'wheat' ? (i >= n - 3 ? A : A * 0.5) : A;
+        s += awn(x, y - st * 0.6, sd * al * (h.kind === 'durum' ? 0.12 : 0.22), al);
+      }
+    }
+    return s;
+  }
+  // a whole plant: s = size (growth fraction, 1 = reaches the 100% line), d = development (0 seedling → 1 heading)
+  function plantSVG(id, s, d, base, ghost, tint) {
+    const F = FORMS[id] || FORMS.barley, H = PG.max * s; if (H < 0.6) return '';
+    const leaf = ghost ? 'class="ghost-p"' : `fill="${mix('#b59f3e', F.green || '#3b8a42', clamp01((tint - 0.15) / 0.75))}"`;
+    const headFill = ghost ? '' : mix(mix('#b59f3e', F.green || '#3b8a42', clamp01((tint - 0.15) / 0.75)), '#d8cf7c', 0.35);
+    const stemCol = ghost ? '' : mix('#8f8a3a', F.green || '#3b8a42', clamp01((tint - 0.15) / 0.75) * 0.85);
+    const Lf = clamp01(d / 0.5), Cf = clamp01((d - 0.3) / 0.5), Hf = clamp01((d - 0.62) / 0.38);
+    const wk = 0.65 + 0.35 * s, sz = 0.35 + 0.65 * s;
+    let out = '';
+    // leaves from the base
+    F.basal.forEach(([dx, a], i) => {
+      const len = H * F.leafTop * Lf * (0.82 + 0.18 * Math.cos(i * 1.7));
+      out += blade(80 + dx * wk, base, len, a * (0.55 + 0.45 * Lf), F.curl * Math.sign(a || 1) * (0.4 + 0.6 * Lf), F.leafW * wk, leaf);
+    });
+    // stems with their leaves and heads
+    if (Cf > 0) F.culms.forEach(([dx, rh, lean], j) => {
+      const Lh = Math.min(F.head.len * sz, H * rh * 0.45), cl = (H * rh - Lh) * Cf;
+      if (cl < 1) return;
+      const x0 = 80 + dx * wk * 0.6, x1 = 80 + dx * wk + lean * s, y1 = base - cl, cx = (x0 + x1) / 2 - lean * 0.15 * s, cy = base - cl * 0.55;
+      out += ghost ? `<path d="M${f1(x0)},${base} Q${f1(cx)},${f1(cy)} ${f1(x1)},${f1(y1)}" class="ghost-p"/>`
+        : `<path d="M${f1(x0)},${base} Q${f1(cx)},${f1(cy)} ${f1(x1)},${f1(y1)}" fill="none" stroke="${stemCol}" stroke-width="${F.bunch ? 0.8 : 1.15}" stroke-linecap="round"/>`;
+      for (let q = 0; q < F.culmLeaf; q++) {   // cereals carry leaves up the stem, alternating sides, nodes staggered
+        const t = 0.26 + 0.05 * (j % 3) + q * 0.28, px = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1, py = (1 - t) * (1 - t) * base + 2 * (1 - t) * t * cy + t * t * y1;
+        const side = lean < 0 ? -1 : 1;
+        out += blade(px, py, H * 0.36 * (1 - t * 0.4) * Cf, side * 42, side * F.curl * 0.75, F.leafW * wk * 0.8, leaf);
+      }
+      if (Hf > 0) {
+        const ang = Math.atan2(x1 - cx, cy - y1) * 180 / Math.PI + (F.head.nod || 0) * Hf * Math.sign(lean || 1) * 0.6;
+        out += `<g transform="translate(${f1(x1)} ${f1(y1)}) rotate(${f1(ang)})">${headParts(F.head, sz * Hf, ghost, headFill)}</g>`;
+      }
+    });
+    return out;
+  }
   function potSVG(load, grains, withRef) {
     const ashT = 2 + 8 * Math.min(load, 34.2) / 34.2;   // drawing only: a thicker grey layer for more ash
     const top = +(PG.ground - ashT).toFixed(1), refY = top - PG.max;
@@ -224,11 +330,12 @@
     return `<svg viewBox="0 0 320 176" role="img" aria-label="${esc(t('our_potsAria'))}">${s}</svg>`;
   }
 
-  const anim = { now: 0, after: 0, tNow: 0, tNowHi: 0, tAfter: 0, base: PG.ground, raf: 0, played: false, labels: null, io: null };
+  const anim = { now: 0, after: 0, tNow: 0, tNowHi: 0, tAfter: 0, dev: 1, crop: 'barley', base: PG.ground, raf: 0, played: false, labels: null, io: null };
   function drawFrame(n, a) {
     const gn = $('#svgNow .plant-g'), ga = $('#svgAfter .plant-g'); if (!gn || !ga) return;
-    gn.innerHTML = bladePaths(n, anim.base, `fill="${leafColour(anim.tNow)}"`);
-    ga.innerHTML = bladePaths(a, anim.base, `fill="${leafColour(anim.tAfter)}"`);
+    // both pots develop at the same pace (seedling → heading); size stops at each pot's growth
+    gn.innerHTML = plantSVG(anim.crop, n, anim.dev, anim.base, false, anim.tNow);
+    ga.innerHTML = plantSVG(anim.crop, a, anim.dev, anim.base, false, anim.tAfter);
     $('#bigNow').textContent = `${Math.round(n * 100)}%`;
     $('#bigAfter').textContent = `${Math.round(a * 100)}%`;
   }
@@ -239,15 +346,15 @@
     anim.played = true;
     const tn = anim.tNow, ta = anim.tAfter;
     stage.classList.remove('done');
-    if (reduce()) { anim.now = tn; anim.after = ta; drawFrame(tn, ta); finishFrame(); return; }
+    if (reduce()) { anim.now = tn; anim.after = ta; anim.dev = 1; drawFrame(tn, ta); finishFrame(); return; }
     const n0 = fromZero ? 0 : anim.now, a0 = fromZero ? 0 : anim.after;
     const span = fromZero ? Math.max(tn, ta) : Math.max(Math.abs(tn - n0), Math.abs(ta - a0));
     const dur = fromZero ? 500 + 1900 * span : 200 + 800 * span, start = performance.now();
     const step = ts => {
       const k = Math.min(1, (ts - start) / dur), e = 1 - Math.pow(1 - k, 3);
       // from zero both plants rise at the same speed, so the one that stops early looks stunted
-      if (fromZero) { const h = e * span; anim.now = Math.min(tn, h); anim.after = Math.min(ta, h); }
-      else { anim.now = n0 + (tn - n0) * e; anim.after = a0 + (ta - a0) * e; }
+      if (fromZero) { const h = e * span; anim.now = Math.min(tn, h); anim.after = Math.min(ta, h); anim.dev = k; }
+      else { anim.now = n0 + (tn - n0) * e; anim.after = a0 + (ta - a0) * e; anim.dev = 1; }
       drawFrame(anim.now, anim.after);
       if (k < 1) anim.raf = requestAnimationFrame(step); else finishFrame();
     };
@@ -322,11 +429,11 @@
     $('#phAfterV').textContent = phA;
     const grains = p.action === 'lime' ? ['#f7f5ee', '#b9b39f'] : p.action === 'sulfur' ? ['#e3c23c', '#b3901b'] : null;
     const pn = potSVG(R.c.load, null, true), pa = potSVG(R.c.load, grains, true);
-    $('#svgNow').innerHTML = pn.svg; $('#svgAfter').innerHTML = pa.svg; anim.base = pn.base;
+    $('#svgNow').innerHTML = pn.svg; $('#svgAfter').innerHTML = pa.svg; anim.base = pn.base; anim.crop = c.id;
     anim.tNow = g.now.lo / 100; anim.tNowHi = g.now.hi / 100; anim.tAfter = g.after.lo / 100;
     anim.labels = { now: rangeTxt(g.now), after: rangeTxt(g.after) };
     const ranged = !same(g.now);
-    $('#svgNow .ghost-g').innerHTML = ranged ? bladePaths(anim.tNowHi, anim.base, 'class="ghost-p"') : '';
+    $('#svgNow .ghost-g').innerHTML = ranged ? plantSVG(c.id, anim.tNowHi, 1, anim.base, true, 1) : '';
     $('#ghostL').hidden = !ranged;
     const dLo = g.after.lo - g.now.hi, dHi = g.after.lo - g.now.lo, d = $('#delta');
     if (p.action === 'none' || dHi < 0.5) d.hidden = true;
@@ -572,6 +679,7 @@
             <figure class="pot after"><figcaption id="capAfter"></figcaption><svg viewBox="0 0 160 196" id="svgAfter" aria-hidden="true"></svg><div class="big" id="bigAfter">0%</div><div class="phv" id="phAfterV"></div><div class="delta" id="delta" hidden></div></figure>
           </div>
           <p class="legend"><span><span class="ref-sw"></span>${esc(t('cmpRef'))}</span><span id="ghostL" hidden><span class="ghost-sw"></span>${esc(t('cmpGhost'))}</span></p>
+          <p class="legend-note">${esc(t('cmpShape'))}</p>
           <div class="todo" id="todo" aria-live="polite"></div>
           <p class="lbl" id="scenL">${esc(t('scenTry'))}</p><div class="seg" id="scenSel" role="group" aria-labelledby="scenL"></div>
           <button type="button" class="btn-text" id="replay">${esc(t('replay'))}</button>

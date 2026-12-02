@@ -200,6 +200,7 @@ button { font: inherit; color: inherit; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 2px 0; font-size: 13px; color: var(--text3); }
 .legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .legend [hidden] { display: none; }
+.legend-note { margin: 6px 2px 0; font-size: 13px; line-height: 1.5; color: var(--text3); }
 .ref-sw { width: 16px; border-top: 1.5px dashed var(--text4); }
 .ghost-sw { width: 11px; height: 11px; border: 1.5px dashed var(--text3); border-radius: 3px; }
 .todo { margin-top: 16px; background: var(--fill); border-radius: 16px; padding: 16px; }
