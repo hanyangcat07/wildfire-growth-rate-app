@@ -97,10 +97,10 @@
 
     // result, part 1: our experiment only
     our_badge: { ko: '우리 실험', en: 'Our experiment' },
-    our_tray_title: { ko: '보리는 재가 없을 때와 비슷하게 자랄 거예요', en: 'Barley should grow about as well as without ash' },
-    our_tray_desc: { ko: '우리 실험에서는 0–7.79 Mg/ha 범위에서 보리 키에 유의한 차이가 없었어요(세트 1 p = 0.443, 세트 2 p = 0.902). 이 땅의 재 {load} Mg/ha도 이 범위 안이에요.', en: 'In our experiment barley height showed no significant difference across 0–7.79 Mg/ha (set 1 p = 0.443, set 2 p = 0.902). This ground, at {load} Mg/ha, is inside that range.' },
-    our_beyond_title: { ko: '우리가 실험한 것보다 재가 많은 땅이에요', en: 'This ground has more ash than we tested' },
-    our_beyond_desc: { ko: '우리 실험에서는 0–{top} Mg/ha 범위에서 보리 키에 유의한 차이가 없었어요. 이 땅은 재가 그보다 많아서({load} Mg/ha) 우리 실험만으로는 예상하기 어려워요.', en: 'In our experiment barley height showed no significant difference across 0–{top} Mg/ha. This ground has more ash ({load} Mg/ha), so our experiment alone cannot predict it.' },
+    our_tray_title: { ko: '0–{top} Mg/ha 범위에서 보리 키에 유의한 차이가 없었어요', en: 'Barley height showed no significant difference across 0–{top} Mg/ha' },
+    our_tray_desc: { ko: '두 세트 모두 그랬어요(세트 1 p = 0.443, 세트 2 p = 0.902). 이 땅의 재 {load} Mg/ha도 이 범위 안이에요.', en: 'This held in both sets (set 1 p = 0.443, set 2 p = 0.902). This ground, at {load} Mg/ha, is inside that range.' },
+    our_beyond_title: { ko: '0–{top} Mg/ha 범위에서 보리 키에 유의한 차이가 없었어요', en: 'Barley height showed no significant difference across 0–{top} Mg/ha' },
+    our_beyond_desc: { ko: '두 세트 모두 그랬어요(세트 1 p = 0.443, 세트 2 p = 0.902). 다만 이 땅은 재가 이 범위보다 많아서({load} Mg/ha) 우리 실험만으로는 예상하기 어려워요.', en: 'This held in both sets (set 1 p = 0.443, set 2 p = 0.902). This ground has more ash than that range ({load} Mg/ha), so our experiment alone cannot predict it.' },
     our_chartAria: { ko: '세트 1은 재 0, 0.87, 3.46, 7.79 Mg/ha에서 재가 없는 칸의 100, 71, 77, 108%, 세트 2는 100, 147, 94, 138%였어요.', en: 'At 0, 0.87, 3.46 and 7.79 Mg/ha of ash, barley height was 100, 71, 77 and 108% of the no-ash cells in set 1, and 100, 147, 94 and 138% in set 2.' },
     our_chartCap: { ko: '세트마다 재가 없는 칸의 평균 키를 100%로 봤어요(11/6 측정).', en: 'Each set’s no-ash cells = 100% (measured 6 Nov).' },
     our_rowA: { ko: '재', en: 'Ash' }, our_set: { ko: '세트 {n}', en: 'Set {n}' },
