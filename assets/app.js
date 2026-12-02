@@ -579,7 +579,12 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.sheet) history.back(); });
 
   // ---------- screens ----------
-  const TEAM_NAMES = ['안상현', '오정효', '이준우', '윤상철', '이현진', '박지훈', '서한슬'];
+  // English spellings match the team's poster and presentation script
+  const TEAM_NAMES = [
+    { ko: '안상현', en: 'An Sang-hyun' }, { ko: '오정효', en: 'Oh Jeong-hyo' }, { ko: '이준우', en: 'Lee Jun-woo' },
+    { ko: '윤상철', en: 'Yoon Sang-cheol' }, { ko: '이현진', en: 'Lee Hyun-jin' }, { ko: '박지훈', en: 'Park Ji-hoon' },
+    { ko: '서한슬', en: 'Seo Han-seul' },
+  ];
   const SCREENS = {
     intro(scr) {
       const facts = [['introQ', 'introQv'], ['introE', 'introEv'], ['introR', 'introRv'], ['introP', 'introPv']];
@@ -587,7 +592,7 @@
         ${title(t('introTitle'))}<p class="desc">${esc(t('introDesc'))}</p>
         <figure class="exp-art">${trayArt()}<figcaption>${esc(t('introArt'))}</figcaption></figure>
         <dl class="facts">${facts.map(([k, v]) => `<div class="fact"><dt>${esc(t(k))}</dt><dd>${esc(t(v))}</dd></div>`).join('')}</dl>
-        <section class="team" aria-labelledby="teamT"><h2 id="teamT">${esc(t('teamTitle'))}</h2><ul>${TEAM_NAMES.map(n => `<li lang="ko">${n}</li>`).join('')}</ul></section>`;
+        <section class="team" aria-labelledby="teamT"><h2 id="teamT">${esc(t('teamTitle'))}</h2><ul>${TEAM_NAMES.map(n => `<li lang="${state.lang}">${esc(n[state.lang] || n.ko)}</li>`).join('')}</ul></section>`;
       setCTA(t('introCta'), true, () => go('home'));
     },
     home(scr) {
