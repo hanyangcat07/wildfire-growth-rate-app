@@ -71,7 +71,7 @@
     sevTitle_low: { ko: '산불이 약하게 지나간 땅이에요', en: 'A low-severity fire burnt here' },
     sevTitle_mid: { ko: '산불이 중간 정도로 지나간 땅이에요', en: 'A medium-severity fire burnt here' },
     sevTitle_high: { ko: '산불이 세게 지나간 땅이에요', en: 'A high-severity fire burnt here' },
-    sevTitle_measure: { ko: '땅에 쌓인 재의 양이에요', en: 'Here is the ash on the ground' },
+    sevTitle_measure: { ko: '땅에 쌓인 재의 양이에요', en: 'Ash on the ground' },
     sevDesc: { ko: '1 ha(100 m × 100 m)에 재가 {load}톤쯤 쌓여 있다는 뜻이에요.', en: 'That is about {load} tonnes of ash per hectare.' },
     sevLow: { ko: '약함', en: 'Low' }, sevMid: { ko: '중간', en: 'Medium' }, sevHigh: { ko: '강함', en: 'High' },
     sevName_low: { ko: '약한 산불', en: 'Low severity' }, sevName_mid: { ko: '중간 산불', en: 'Medium severity' }, sevName_high: { ko: '센 산불', en: 'High severity' },
@@ -125,8 +125,8 @@
     our_phUnknown: { ko: '흙 pH를 재 보면 이 범위 안에 있는지 알 수 있어요', en: 'Measure the soil pH to see whether it is in this range' },
     our_kvCond: { ko: '실험 조건', en: 'Conditions' },
     our_condTray: { ko: '상토 8 g 칸에 씨앗 3개, 수준마다 3칸', en: '8 g potting soil per cell, 3 seeds, 3 cells per level' },
-    our_condTrayS: { ko: '칸 면적 11.56 cm², 재는 흙 위에 뿌림 · 세트 1은 10/23, 세트 2는 10/26에 심고 11/6에 키를 쟀어요', en: 'Cell area 11.56 cm², ash spread on top · set 1 sown 23 Oct, set 2 on 26 Oct, heights on 6 Nov' },
-    our_scope: { ko: '다른 작물과 실제 밭흙, 석회나 황을 넣었을 때의 효과는 우리 실험에 없어요. 아래에서 연구 자료로 넓혀 볼게요.', en: 'Other crops, field soil, and adding lime or sulfur were not part of our experiment. The section below adds published data.' },
+    our_condTrayS: { ko: '칸 면적은 11.56 cm²이고, 재는 흙 위에 뿌렸어요. 세트 1은 10/23, 세트 2는 10/26에 심고 11/6에 키를 쟀어요.', en: 'Cells are 11.56 cm², with ash spread on top. Set 1 was sown on 23 Oct and set 2 on 26 Oct; heights were measured on 6 Nov.' },
+    our_scope: { ko: '다른 작물과 실제 밭흙, 석회나 황을 넣었을 때의 효과는 우리 실험에 없어요.', en: 'Other crops, field soil, and adding lime or sulfur were not part of our experiment.' },
     our_cardLabel: { ko: '우리 실험 결과', en: 'Our experiment results' },
 
     // result, part 2: published data
