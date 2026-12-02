@@ -288,30 +288,57 @@
     const w = textW(label) + 18, x = Math.max(minX, Math.min(maxX - w, cx - w / 2));
     return `<rect class="ch-pill" x="${x.toFixed(1)}" y="4" width="${w.toFixed(1)}" height="19" rx="9.5"/><text class="ch-pill-t" x="${(x + w / 2).toFixed(1)}" y="17.5" text-anchor="middle">${esc(label)}</text>`;
   }
-  // tray test, as in the final report: barley height vs no ash for each set, and where this ground's ash falls.
-  // Doses sit at equal spacing (0.87 is too close to 0 to draw on a straight scale); "Here" is placed between the
-  // neighbouring doses in proportion to the load.
-  function trayChart(load, showHere) {
-    const tr = D.TEAM.trays, X = tr.loads, S = tr.sets, cx = i => 76 + i * 72, yT = 30, yB = 138, yMax = 160, bw = 14, gap = 3, r = 3;
-    const ys = v => yB - (yB - yT) * v / yMax;
-    const bar = (x, v, cls) => { const y = ys(v); return `<path class="${cls}" d="M${x},${yB} V${f1(y + r)} Q${x},${f1(y)} ${x + r},${f1(y)} H${x + bw - r} Q${x + bw},${f1(y)} ${x + bw},${f1(y + r)} V${yB} Z"/>`; };
-    let s = `<line class="ch-ref" x1="40" x2="318" y1="${f1(ys(100))}" y2="${f1(ys(100))}"/><text class="ch-t" x="0" y="${f1(ys(100) + 4)}">100%</text>`;
+  // tray test as barley seedlings: each dose is drawn at the chosen set's measured mean height (cm, one scale for both
+  // sets); the dashed line is that set's no-ash height (100%). The grey ash band is drawing only. "Here" sits between
+  // the neighbouring doses in proportion to the load (doses are evenly spaced; 0.87 is too close to 0 for a straight scale).
+  const OT = { x0: 40, cw: 70, base: 128, pxPerCm: 12, sc: 0.42 };   // tallest mean, 7.16 cm, is 86 px
+  const otX = i => OT.x0 + OT.cw / 2 + i * OT.cw;
+  function seedTuft(cx, hcm) {
+    const frac = hcm * OT.pxPerCm / (PG.max * OT.sc); if (frac <= 0) return '';
+    return `<g transform="translate(${f1(cx - 80 * OT.sc)} ${f1(OT.base - PG.ground * OT.sc)}) scale(${OT.sc})">${bladePaths(frac, PG.ground, `fill="${leafColour(1)}"`)}</g>`;
+  }
+  function ourTrayArt(si, load, showHere) {
+    const tr = D.TEAM.trays, X = tr.loads, st = tr.sets[si], doses = tr.doses, yRef = OT.base - st.h[0] * OT.pxPerCm;
+    let s = `<line class="ch-ref" x1="${OT.x0}" x2="318" y1="${f1(yRef)}" y2="${f1(yRef)}"/><text class="ch-t" x="0" y="${f1(yRef + 4)}">100%</text>`;
     let mx = null;
     if (showHere) {
       const L = Math.min(load, X[X.length - 1]); let k = 0; while (k < X.length - 2 && L > X[k + 1]) k++;
-      mx = cx(k) + (cx(k + 1) - cx(k)) * clamp01((L - X[k]) / (X[k + 1] - X[k]));
-      s += `<line class="ch-mark" x1="${f1(mx)}" x2="${f1(mx)}" y1="24" y2="${yB}"/>`;
+      mx = otX(k) + OT.cw * clamp01((L - X[k]) / (X[k + 1] - X[k]));
+      s += `<line class="ch-mark" x1="${f1(mx)}" x2="${f1(mx)}" y1="24" y2="${OT.base + 13}"/>`;
     }
     X.forEach((v, i) => {
-      S.forEach((st, j) => { s += bar(cx(i) + (j ? gap / 2 : -gap / 2 - bw), st.rel[i], j ? 'ch-s2' : 'ch-s1'); });
-      S.forEach((st, j) => { s += `<text class="ch-v" x="${cx(i)}" y="${156 + j * 16}" text-anchor="middle">${st.rel[i]}%</text>`; });
-      s += `<text class="ch-t" x="${cx(i)}" y="188" text-anchor="middle">${v ? fx(v, 2) : '0'}</text>`;
+      const cx = otX(i), ashT = doses[i] ? 1.5 + 5.5 * doses[i] / doses[doses.length - 1] : 0;
+      s += `<rect x="${cx - 29}" y="${OT.base}" width="58" height="13" rx="3" fill="#6b4a35"/>` +
+        (ashT ? `<rect x="${cx - 27}" y="${OT.base}" width="54" height="${f1(ashT)}" fill="#a6a8a2"/>` : '') +
+        `<g class="ot-p" data-i="${i}"></g>` +
+        `<text class="ch-v" x="${cx}" y="160" text-anchor="middle">${st.rel[i]}%</text>` +
+        `<text class="ch-t" x="${cx}" y="176" text-anchor="middle">${fx(st.h[i], 2)} cm</text>` +
+        `<text class="ch-t" x="${cx}" y="194" text-anchor="middle">${v ? fx(v, 2) : '0'}</text>`;
     });
-    S.forEach((st, j) => { s += `<rect class="${j ? 'ch-s2' : 'ch-s1'}" x="0" y="${147 + j * 16}" width="8" height="8" rx="2"/><text class="ch-h" x="12" y="${156 + j * 16}">${esc(t('our_set', { n: st.id }))}</text>`; });
-    s += `<line class="ch-base" x1="40" x2="318" y1="${yB}" y2="${yB}"/><text class="ch-h" x="0" y="188">${esc(t('our_rowA'))}</text>` +
-      `<text class="ch-t" x="318" y="203" text-anchor="end">Mg/ha</text>` + (mx != null ? pill(mx, t('our_here'), 40, 320) : '');
-    return `<svg viewBox="0 0 320 208" role="img" aria-label="${esc(t('our_chartAria'))}">${s}</svg>`;
+    s += `<text class="ch-h" x="0" y="160">${esc(t('our_rowH'))}</text><text class="ch-h" x="0" y="194">${esc(t('our_rowA'))}</text>` +
+      `<text class="ch-t" x="318" y="209" text-anchor="end">Mg/ha</text>` + (mx != null ? pill(mx, t('our_here'), OT.x0, 320) : '');
+    return `<svg viewBox="0 0 320 214" role="img" aria-label="${esc(t('our_chartAria'))}">${s}</svg>`;
   }
+  // the seedlings rise together at one speed and each stops at its measured mean, like the before/after pots
+  const oa = { set: 0, raf: 0, played: false, io: null };
+  const ourTop = () => Math.max(...D.TEAM.trays.sets[oa.set].h);
+  function drawOur(level) {
+    const st = D.TEAM.trays.sets[oa.set];
+    document.querySelectorAll('#ourFig .ot-p').forEach(g => { const i = +g.dataset.i; g.innerHTML = seedTuft(otX(i), Math.min(st.h[i], level)); });
+  }
+  function playOur() {
+    cancelAnimationFrame(oa.raf); oa.played = true;
+    const top = ourTop();
+    if (reduce()) { drawOur(top); return; }
+    const dur = 500 + 1900 * top / 7.16, start = performance.now();
+    const step = ts => {
+      const k = Math.min(1, (ts - start) / dur);
+      drawOur(top * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) oa.raf = requestAnimationFrame(step);
+    };
+    oa.raf = requestAnimationFrame(step);
+  }
+  const sownTxt = d => { const [m, day] = d.split('/'); return state.lang === 'ko' ? `${m}/${day} 심음` : `Sown ${day} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]}`; };
 
   const anim = { now: 0, after: 0, tNow: 0, tNowHi: 0, tAfter: 0, dev: 1, crop: 'barley', base: PG.ground, raf: 0, played: false, labels: null, io: null };
   function drawFrame(n, a) {
@@ -370,7 +397,9 @@
   }
   function ourCardHTML(R) {
     const E = R.ev, tray = E.kind === 'tray', S = D.TEAM.trays.sets, F = D.PH_FIT;
-    const fig = `<figure class="ev-fig">${trayChart(R.c.load, tray)}<figcaption>${esc(t('our_chartCap'))} ${esc(t('our_nNote', { n1: S[0].n.join(' · '), n2: S[1].n.join(' · ') }))}</figcaption></figure>`;
+    const fig = `<div class="seg two" id="oset" role="group" aria-label="${esc(t('our_setPick'))}">` +
+      S.map((st, j) => `<button type="button" data-oset="${j}" aria-pressed="${oa.set === j}">${esc(t('our_set', { n: st.id }))}<small>${esc(sownTxt(st.sown))}</small></button>`).join('') + '</div>' +
+      `<figure class="ev-fig"><div id="ourFig">${ourTrayArt(oa.set, R.c.load, tray)}</div><figcaption>${esc(t('our_chartCap'))} ${esc(t('our_nNote', { n1: S[0].n.join(' · '), n2: S[1].n.join(' · ') }))}</figcaption></figure>`;
     const rows = [
       `<div class="kv"><span>${esc(t('our_kvStats'))}</span><div>${esc(t('our_kvStatsV'))}<small>${S.map(st => esc(t('our_statSet', { n: st.id, b: fx(st.slope, 3), p: fx(st.p, 3), kw: fx(st.kw, 3) }))).join('<br>')}</small></div></div>`,
       `<div class="kv"><span>${esc(t('our_kvSprout'))}</span><div>${S.map(st => esc(`${t('our_set', { n: st.id })}: ${st.sprouted.join(' · ')}`)).join('<br>')}<small>${esc(t('our_kvSproutS'))}</small></div></div>`,
@@ -675,6 +704,12 @@
         <div class="end"><button type="button" class="btn secondary" id="restart">${esc(t('restart'))}</button></div>
         <p class="foot">${esc(t('foot'))}</p>`;
       updateResult(false);
+      if (oa.io) oa.io.disconnect();
+      if (oa.played) drawOur(ourTop());
+      else if ('IntersectionObserver' in window) {
+        oa.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !oa.played) playOur(); }), { threshold: 0.5 });
+        oa.io.observe($('#ourFig'));
+      } else playOur();
       if (anim.io) anim.io.disconnect();
       if ('IntersectionObserver' in window) {
         anim.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !anim.played) play(true); }), { threshold: 0.4 });
@@ -707,7 +742,7 @@
     $('#backBtn').hidden = s === 'intro';
     $('.app').classList.toggle('on-grey', s === 'result');
     const p = PROGRESS[s]; $('#progress').hidden = !p; if (p) $('#progressBar').style.width = (p / 7 * 100) + '%';
-    if (enter) { cancelAnimationFrame(anim.raf); anim.played = false; }
+    if (enter) { cancelAnimationFrame(anim.raf); anim.played = false; cancelAnimationFrame(oa.raf); oa.played = false; }
     SCREENS[s](scr);
     if (enter) {
       scr.classList.remove('enter'); void scr.offsetWidth; scr.classList.add('enter');
@@ -730,6 +765,13 @@
     const cm = e.target.closest('[data-cmp]'); if (cm) { state.cmp = cm.dataset.cmp; updateResult(false); return; }
     const cr = e.target.closest('[data-crop]'); if (cr) { openSheet({ type: 'crop', id: cr.dataset.crop }); return; }
     if (e.target.closest('#replay')) { play(true); return; }
+    const os = e.target.closest('[data-oset]');
+    if (os) {
+      oa.set = +os.dataset.oset;
+      document.querySelectorAll('#oset [data-oset]').forEach(b => b.setAttribute('aria-pressed', b === os));
+      const R = compute(); $('#ourFig').innerHTML = ourTrayArt(oa.set, R.c.load, R.ev.kind === 'tray');
+      playOur(); return;
+    }
     const ct = e.target.closest('[data-ctab]'); if (ct && !ct.disabled) { state.cropTab = ct.dataset.ctab; const R = compute(); $('#cropTabs').innerHTML = cropTabsHTML(R); $('#crops').innerHTML = cropsHTML(R); return; }
     if (e.target.closest('#restart')) { state.answers = {}; state.mode = 'test'; state.frameG = null; state.phmode = null; state.phVal = null; state.texture = null; state.cmp = null; go('trees'); }
   });

@@ -1,8 +1,8 @@
 {
-  "name": "산불 후 파종 길잡이 · Post-Fire Planting Guide",
-  "short_name": "파종 길잡이",
-  "description": "산불이 지나간 땅에 무엇을 심으면 좋을지, 흙을 어떻게 바꾸면 더 잘 자랄지 알려줘요. USS 캡스톤 27조가 만든 프로토타입이에요.",
-  "lang": "ko",
+  "name": "Post-Fire Planting Guide",
+  "short_name": "Planting Guide",
+  "description": "Find out what to plant on land after a wildfire and how changing the soil helps it grow. A prototype by USS Capstone Group 27.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
