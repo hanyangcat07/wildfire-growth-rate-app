@@ -4,7 +4,7 @@
 산불이 난 땅에서 재가 흙의 염도(EC)와 pH를 얼마나 바꾸는지 계산하고, 보리 실험 결과를 옮겨 쓰기 쉬운 보리족 작물 7종이 얼마나 자랄지 예측합니다. 흙을 어떻게 바꾸면(석회 또는 황) 얼마나 더 자랄지를 식물이 자라는 애니메이션으로 보여 줍니다.
 휴대폰과 PC에 설치할 수 있고, 한 번 열면 인터넷 없이도 작동합니다(PWA).
 
-**앱 주소:** https://acdtgroup23.github.io/wildfire-growth-rate-app/
+**앱 주소:** https://hanyangcat07.github.io/wildfire-growth-rate-app/
 
 팀: 안상현, 오정효, 이준우, 윤상철, 이현진, 박지훈, 서한슬
 
